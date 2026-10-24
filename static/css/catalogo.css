@@ -1,114 +1,5 @@
-/* Carregue este arquivo depois do CSS do Bootstrap. */
-:root {
-    --fundo: #121212;
-    --superficie: #1e1e1b;
-    --dourado: #f3bc3c;
-    --texto: #f5f1e8;
-    --texto-secundario: #c0bfb5;
-    --borda: #3d3b32;
-}
-
-body {
-    margin: 0;
-    background-color: var(--fundo);
-    color: var(--texto);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-/* Nome da loja e menu existentes. */
-body > h1 {
-    max-width: 1140px;
-    margin: 0 auto;
-    padding: 24px 15px;
-    color: var(--dourado);
-    font-size: 1.9rem;
-    font-weight: 700;
-    letter-spacing: 0.025em;
-}
-
-.navbar.navbar-light {
-    padding: 14px max(16px, calc((100vw - 1110px) / 2));
-    background-color: #191917 !important;
-    border-top: 1px solid #292923;
-    border-bottom: 1px solid #625027;
-}
-
-.navbar-light .navbar-brand,
-.navbar-light .navbar-brand:hover {
-    color: var(--dourado);
-    font-weight: 700;
-}
-
-.navbar-light .navbar-nav .nav-link {
-    margin-right: 12px;
-    color: var(--texto);
-}
-
-.navbar-light .navbar-nav .nav-link:hover,
-.navbar-light .navbar-nav .nav-link:focus,
-.navbar-light .navbar-nav .nav-link.active,
-.navbar-light .navbar-nav .active > .nav-link {
-    color: var(--dourado);
-}
-
-.navbar-light .navbar-nav .nav-link.disabled {
-    color: #96968c;
-}
-
-.navbar-light .navbar-text {
-    color: var(--texto-secundario);
-}
-
-.navbar-light .navbar-toggler {
-    border-color: #a28139;
-}
-
-.navbar-light .navbar-toggler-icon {
-    filter: invert(1) brightness(1.5);
-}
-
-.navbar-brand img {
-    width: 64px;
-    height: 64px;
-    margin-right: 12px;
-    object-fit: contain;
-}
-
-/* Catalogo. A distribuicao das colunas continua sendo do Bootstrap. */
-main.container {
-    padding-top: 36px !important;
-    padding-bottom: 56px !important;
-}
-
-main > h1,
-main > h2 {
-    margin-bottom: 28px !important;
-    color: var(--texto);
-    font-size: 1.8rem;
-    font-weight: 650;
-}
-
-main > h1::after,
-main > h2::after {
-    display: block;
-    width: 48px;
-    height: 3px;
-    margin-top: 14px;
-    background-color: var(--dourado);
-    content: "";
-}
-
-main .card {
-    overflow: hidden;
-    background-color: var(--superficie);
-    border: 1px solid var(--borda);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
-    transition: border-color 160ms ease;
-}
-
-main .card:hover {
-    border-color: var(--dourado);
+    border-bottom-color: var(--azul);
+    border-left-color: var(--azul);
 }
 
 main .card-img-top,
@@ -118,7 +9,7 @@ main .imagem-produto {
     height: 300px;
     padding: 18px;
     object-fit: contain;
-    background-color: #f8f6f0;
+    background-color: #f6f8fb;
     border-bottom: 1px solid var(--borda);
 }
 
@@ -127,8 +18,8 @@ main .card > div.bg-light {
     min-height: 300px;
     align-items: center;
     justify-content: center;
-    background-color: #f8f6f0 !important;
-    color: #66645a !important;
+    background-color: #f6f8fb !important;
+    color: #526174 !important;
 }
 
 main .card-body {
@@ -154,14 +45,14 @@ main .card-text.text-muted {
 }
 
 main .card-body > p:last-child {
-    color: var(--dourado);
+    color: var(--amarelo);
     font-size: 1.4rem;
     font-weight: 700;
 }
 
 a:focus-visible,
 button:focus-visible {
-    outline: 2px solid var(--dourado);
+    outline: 2px solid var(--azul);
     outline-offset: 4px;
 }
 
@@ -169,6 +60,19 @@ button:focus-visible {
     body > h1 {
         padding: 20px 16px;
         font-size: 1.6rem;
+    }
+
+    .cabecalho-loja {
+        gap: 14px;
+    }
+
+    .logo-loja {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cabecalho-loja h1 {
+        font-size: 1.5rem;
     }
 
     main.container {
@@ -192,46 +96,5 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     main .card {
         transition: none;
-    }
-}
-
-.cabecalho-loja {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-}
-
-.logo-loja {
-    display: block;
-    width: 104px;
-    height: 104px;
-    object-fit: contain;
-}
-
-.cabecalho-loja a {
-    flex-shrink: 0;
-}
-
-.cabecalho-loja h1 {
-    margin: 0;
-    color: var(--dourado);
-    font-size: 1.9rem;
-    font-weight: 700;
-}
-
-@media (max-width: 575.98px) {
-    .cabecalho-loja {
-        gap: 14px;
-    }
-
-    .logo-loja {
-        width: 80px;
-        height: 80px;
-    }
-
-    .cabecalho-loja h1 {
-        font-size: 1.5rem;
     }
 }

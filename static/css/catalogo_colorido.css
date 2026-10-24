@@ -1,0 +1,260 @@
+/* Tema alternativo inspirado na paleta da RA Personalizações.
+   Carregue depois do Bootstrap e use apenas um tema de cada vez. */
+:root {
+    --fundo: #0e1015;
+    --superficie: #191e27;
+    --amarelo: #ffdc32;
+    --azul: #39b9ff;
+    --vermelho: #ff5148;
+    --dourado: var(--amarelo);
+    --texto: #f5f8fc;
+    --texto-secundario: #bec8d7;
+    --borda: #354151;
+    --faixa: linear-gradient(90deg, var(--azul), var(--vermelho) 52%, var(--amarelo));
+}
+
+body {
+    margin: 0;
+    background-color: var(--fundo);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Compatível com o título original e com o cabeçalho que contém a logo. */
+body > h1 {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 24px 15px;
+    color: var(--amarelo);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+}
+
+.cabecalho-loja {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.cabecalho-loja a {
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.logo-loja {
+    display: block;
+    width: 104px;
+    height: 104px;
+    object-fit: contain;
+}
+
+.cabecalho-loja h1 {
+    margin: 0;
+    color: var(--amarelo);
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+/* A navbar continua sendo o componente original do Bootstrap. */
+.navbar.navbar-light {
+    padding: 14px max(16px, calc((100vw - 1110px) / 2));
+    background-color: #151923 !important;
+    background-image: var(--faixa);
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: 100% 3px;
+    border-top: 1px solid #293242;
+    border-bottom: 0;
+}
+
+.navbar-light .navbar-brand,
+.navbar-light .navbar-brand:hover {
+    color: var(--amarelo);
+    font-weight: 700;
+}
+
+.navbar-light .navbar-nav .nav-link {
+    margin-right: 12px;
+    color: var(--texto);
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link:focus {
+    color: var(--azul);
+}
+
+.navbar-light .navbar-nav .nav-link.active,
+.navbar-light .navbar-nav .active > .nav-link {
+    color: var(--amarelo);
+}
+
+.navbar-light .navbar-nav .nav-link.disabled {
+    color: #98a5b7;
+}
+
+.navbar-light .navbar-text {
+    color: var(--texto-secundario);
+}
+
+.navbar-light .navbar-toggler {
+    border-color: var(--azul);
+}
+
+.navbar-light .navbar-toggler-icon {
+    filter: invert(1) brightness(1.5);
+}
+
+.navbar-brand img {
+    width: 64px;
+    height: 64px;
+    margin-right: 12px;
+    object-fit: contain;
+}
+
+/* Mantém o grid e as dimensões do catálogo para comparar os temas. */
+main.container {
+    padding-top: 36px !important;
+    padding-bottom: 56px !important;
+}
+
+main > h1,
+main > h2 {
+    margin-bottom: 28px !important;
+    color: var(--texto);
+    font-size: 1.8rem;
+    font-weight: 650;
+}
+
+main > h1::after,
+main > h2::after {
+    display: block;
+    width: 100px;
+    height: 3px;
+    margin-top: 14px;
+    background: var(--faixa);
+    content: "";
+}
+
+main .card {
+    overflow: hidden;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-top: 3px solid var(--azul);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+    transition: border-color 160ms ease;
+}
+
+main .row > div:nth-child(3n + 2) .card {
+    border-top-color: var(--vermelho);
+}
+
+main .row > div:nth-child(3n + 3) .card {
+    border-top-color: var(--amarelo);
+}
+
+main .card:hover {
+    border-right-color: var(--azul);
+    border-bottom-color: var(--azul);
+    border-left-color: var(--azul);
+}
+
+main .card-img-top,
+main .imagem-produto {
+    display: block;
+    width: 100%;
+    height: 300px;
+    padding: 18px;
+    object-fit: contain;
+    background-color: #f6f8fb;
+    border-bottom: 1px solid var(--borda);
+}
+
+main .card > div.bg-light {
+    display: flex;
+    min-height: 300px;
+    align-items: center;
+    justify-content: center;
+    background-color: #f6f8fb !important;
+    color: #526174 !important;
+}
+
+main .card-body {
+    min-height: 190px;
+    padding: 24px;
+}
+
+main .card-title {
+    margin-bottom: 12px;
+    color: var(--texto);
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+main .card-text,
+main .card-text.text-muted {
+    margin-bottom: 24px;
+    color: var(--texto-secundario) !important;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+main .card-body > p:last-child {
+    color: var(--amarelo);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--azul);
+    outline-offset: 4px;
+}
+
+@media (max-width: 575.98px) {
+    body > h1 {
+        padding: 20px 16px;
+        font-size: 1.6rem;
+    }
+
+    .cabecalho-loja {
+        gap: 14px;
+    }
+
+    .logo-loja {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cabecalho-loja h1 {
+        font-size: 1.5rem;
+    }
+
+    main.container {
+        padding-top: 24px !important;
+    }
+
+    main .card-img-top,
+    main .imagem-produto {
+        height: 270px;
+    }
+
+    main .card > div.bg-light {
+        min-height: 270px;
+    }
+
+    main .card-body {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .card {
+        transition: none;
+    }
+}
