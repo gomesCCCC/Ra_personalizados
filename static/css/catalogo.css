@@ -1,0 +1,196 @@
+/* Carregue este arquivo depois do CSS do Bootstrap. */
+:root {
+    --fundo: #121212;
+    --superficie: #1e1e1b;
+    --dourado: #f3bc3c;
+    --texto: #f5f1e8;
+    --texto-secundario: #c0bfb5;
+    --borda: #3d3b32;
+}
+
+body {
+    margin: 0;
+    background-color: var(--fundo);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Nome da loja e menu existentes. */
+body > h1 {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 24px 15px;
+    color: var(--dourado);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+}
+
+.navbar.navbar-light {
+    padding: 14px max(16px, calc((100vw - 1110px) / 2));
+    background-color: #191917 !important;
+    border-top: 1px solid #292923;
+    border-bottom: 1px solid #625027;
+}
+
+.navbar-light .navbar-brand,
+.navbar-light .navbar-brand:hover {
+    color: var(--dourado);
+    font-weight: 700;
+}
+
+.navbar-light .navbar-nav .nav-link {
+    margin-right: 12px;
+    color: var(--texto);
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link:focus,
+.navbar-light .navbar-nav .nav-link.active,
+.navbar-light .navbar-nav .active > .nav-link {
+    color: var(--dourado);
+}
+
+.navbar-light .navbar-nav .nav-link.disabled {
+    color: #96968c;
+}
+
+.navbar-light .navbar-text {
+    color: var(--texto-secundario);
+}
+
+.navbar-light .navbar-toggler {
+    border-color: #a28139;
+}
+
+.navbar-light .navbar-toggler-icon {
+    filter: invert(1) brightness(1.5);
+}
+
+.navbar-brand img {
+    width: 64px;
+    height: 64px;
+    margin-right: 12px;
+    object-fit: contain;
+}
+
+/* Catalogo. A distribuicao das colunas continua sendo do Bootstrap. */
+main.container {
+    padding-top: 36px !important;
+    padding-bottom: 56px !important;
+}
+
+main > h1,
+main > h2 {
+    margin-bottom: 28px !important;
+    color: var(--texto);
+    font-size: 1.8rem;
+    font-weight: 650;
+}
+
+main > h1::after,
+main > h2::after {
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin-top: 14px;
+    background-color: var(--dourado);
+    content: "";
+}
+
+main .card {
+    overflow: hidden;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+    transition: border-color 160ms ease;
+}
+
+main .card:hover {
+    border-color: var(--dourado);
+}
+
+main .card-img-top,
+main .imagem-produto {
+    display: block;
+    width: 100%;
+    height: 300px;
+    padding: 18px;
+    object-fit: contain;
+    background-color: #f8f6f0;
+    border-bottom: 1px solid var(--borda);
+}
+
+main .card > div.bg-light {
+    display: flex;
+    min-height: 300px;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f6f0 !important;
+    color: #66645a !important;
+}
+
+main .card-body {
+    min-height: 190px;
+    padding: 24px;
+}
+
+main .card-title {
+    margin-bottom: 12px;
+    color: var(--texto);
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+main .card-text,
+main .card-text.text-muted {
+    margin-bottom: 24px;
+    color: var(--texto-secundario) !important;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+main .card-body > p:last-child {
+    color: var(--dourado);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--dourado);
+    outline-offset: 4px;
+}
+
+@media (max-width: 575.98px) {
+    body > h1 {
+        padding: 20px 16px;
+        font-size: 1.6rem;
+    }
+
+    main.container {
+        padding-top: 24px !important;
+    }
+
+    main .card-img-top,
+    main .imagem-produto {
+        height: 270px;
+    }
+
+    main .card > div.bg-light {
+        min-height: 270px;
+    }
+
+    main .card-body {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .card {
+        transition: none;
+    }
+}

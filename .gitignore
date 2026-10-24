@@ -1,0 +1,7 @@
+personalizado.db
+personalizado.db-journal
+personalizado.db-wal
+personalizado.db-shm
+
+.venv/
+__pycache__/
