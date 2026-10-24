@@ -194,3 +194,44 @@ button:focus-visible {
         transition: none;
     }
 }
+
+.cabecalho-loja {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.logo-loja {
+    display: block;
+    width: 104px;
+    height: 104px;
+    object-fit: contain;
+}
+
+.cabecalho-loja a {
+    flex-shrink: 0;
+}
+
+.cabecalho-loja h1 {
+    margin: 0;
+    color: var(--dourado);
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .cabecalho-loja {
+        gap: 14px;
+    }
+
+    .logo-loja {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cabecalho-loja h1 {
+        font-size: 1.5rem;
+    }
+}
