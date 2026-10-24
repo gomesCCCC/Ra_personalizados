@@ -29,7 +29,7 @@ class Produto:
 def index():
     produto = mostrar_produto()
     produtos = produto
-    return  render_template("index.html",produtos=produtos)
+    return  render_template("base.html",produtos=produtos)
 
 
 
