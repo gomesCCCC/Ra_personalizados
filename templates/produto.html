@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/produto.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ produto.nome }} | Catálogo</title>
+</head>
+<body>
+    {% set estoque = produto.estoque|default(0, true)|int %}
+    {% set disponivel = estoque > 0 and produto.ativo|default(true) %}
+    {# Considera que preco_centavo está em centavos: 4000 = R$ 40,00. #}
+    {% set preco = produto.preco_centavo|float %}
+    {% set preco_formatado = "{:,.2f}".format(preco)|replace(",", "_")|replace(".", ",")|replace("_", ".") %}
+
+    <header class="cabecalho">
+        <a href="/">Catálogo de produtos</a>
+    </header>
+
+    <main class="pagina-produto">
+        <nav class="navegacao-produto" aria-label="Você está aqui">
+            <ol>
+                <li><a href="/">Início</a></li>
+                <li aria-current="page">{{ produto.nome }}</li>
+            </ol>
+        </nav>
+
+        <article class="produto" aria-labelledby="nome-produto">
+            <div class="produto-principal">
+                <div class="produto-galeria">
+                    {% set imagem = produto.imagem|default('', true)|trim %}
+                    {% if imagem %}
+                        {% if imagem.startswith('http://') or imagem.startswith('https://') or imagem.startswith('/static/') %}
+                            {% set endereco = imagem %}
+                        {% elif imagem.startswith('static/') %}
+                            {% set endereco = url_for('static', filename=imagem[7:]) %}
+                        {% else %}
+                            {% set endereco = url_for('static', filename=imagem) %}
+                        {% endif %}
+                        <figure>
+                            <img src="{{ endereco }}" alt="{{ produto.nome }}" class="produto-imagem">
+                        </figure>
+                    {% else %}
+                        <p class="produto-sem-imagem">Imagem indisponível.</p>
+                    {% endif %}
+                </div>
+
+                <div class="produto-informacoes">
+                    <h1 id="nome-produto">{{ produto.nome }}</h1>
+
+                    <p class="produto-disponibilidade">
+                        {% if disponivel %}
+                            Disponível em estoque
+                        {% else %}
+                            Indisponível no momento
+                        {% endif %}
+                    </p>
+
+                    <p class="produto-preco">
+                        <span>Preço:</span>
+                        <strong>R$ {{ preco_formatado }}</strong>
+                    </p>
+
+                    <section class="produto-compra" aria-labelledby="titulo-compra">
+                        <h2 id="titulo-compra">Comprar produto</h2>
+                        {% if disponivel %}
+                            <p id="estoque-produto">
+                                {{ estoque }} {{ 'unidade disponível' if estoque == 1 else 'unidades disponíveis' }}
+                            </p>
+
+                            <div class="produto-quantidade">
+                                <label for="quantidade">Quantidade:</label>
+                                <input type="number" id="quantidade" name="quantidade"
+                                       value="1" min="1" max="{{ estoque }}"
+                                       aria-describedby="estoque-produto">
+                            </div>
+
+                            <!-- Conecte os botões às rotas de compra antes de habilitá-los. -->
+                            <div class="produto-acoes">
+                                <button type="button" class="botao-comprar" disabled
+                                        aria-describedby="aviso-compra">Comprar agora</button>
+                                <button type="button" class="botao-carrinho" disabled
+                                        aria-describedby="aviso-compra">Adicionar ao carrinho</button>
+                            </div>
+                            <p id="aviso-compra">Compra online em breve.</p>
+                        {% else %}
+                            <p>Este produto não está disponível para compra agora.</p>
+                            <a href="/">Ver outros produtos</a>
+                        {% endif %}
+                    </section>
+                </div>
+            </div>
+
+            <section id="descricao" class="produto-descricao" aria-labelledby="titulo-descricao">
+                <h2 id="titulo-descricao">Descrição do produto</h2>
+                {% if produto.descricao %}
+                    {% for paragrafo in produto.descricao.split('\n') %}
+                        {% if paragrafo|trim %}
+                            <p>{{ paragrafo }}</p>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p>Descrição não informada.</p>
+                {% endif %}
+            </section>
+        </article>
+
+        <p><a href="/">Continuar comprando</a></p>
+    </main>
+
+    <footer class="rodape">
+        <a href="/">Voltar ao catálogo</a>
+    </footer>
+</body>
+</html>
