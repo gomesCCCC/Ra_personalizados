@@ -9,7 +9,6 @@
 <body>
     {% set estoque = produto.estoque|default(0, true)|int %}
     {% set disponivel = estoque > 0 and produto.ativo|default(true) %}
-    {# Considera que preco_centavo está em centavos: 4000 = R$ 40,00. #}
     {% set preco = produto.preco_centavo|float %}
     {% set preco_formatado = "{:,.2f}".format(preco)|replace(",", "_")|replace(".", ",")|replace("_", ".") %}
 

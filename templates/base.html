@@ -69,12 +69,29 @@
         class="dropdown-menu p-3"
         aria-labelledby="botao-carrinho"
     >
+        <p class="mb-3">
+    Total: R$ {{ "%.2f"|format(valor_total) }}
+</p>
         {% for item in itens_carrinho %}
             <div class="mb-3">
                 <strong>{{ item.nome }}</strong>
                 <p class="mb-0">
                     Quantidade: {{ item.quantidade }}
                 </p>
+             <form
+    action="{{ url_for('retirar_carrinho', ID=item.ID) }}"
+    method="post"
+>
+                 <p>
+    Subtotal: R$ {{ "%.2f"|format(item.subtotal) }}
+</p>
+    <button
+        type="submit"
+        class="btn btn-sm btn-outline-danger"
+    >
+        Remover
+    </button>
+</form>
             </div>
         {% else %}
             <p class="mb-0">Seu carrinho está vazio.</p>

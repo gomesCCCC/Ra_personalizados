@@ -1,5 +1,5 @@
 from banco import mostrar_produto,buscar_produto
-from flask import Flask,request,render_template,session
+from flask import Flask,request,render_template,session, redirect,url_for
 import sqlite3
 
 app = Flask(__name__)
@@ -33,13 +33,23 @@ def apresentar_produto(ID):
 def adicionar_produto(ID):
     produto = buscar_produto(ID)
     if request.method == "POST":
-        quantidade = int(request.form.get("quantidade"))
+        try:
+            quantidade = int(request.form.get("quantidade"))
+        except (TypeError, ValueError):
+            return "Informe uma quantidade inteira válida.", 400
+
         if quantidade <= 0:
             return "Quantidade insuficiente",400
 
         if quantidade > produto["estoque"]:
             return "Quantidade ultrapassa o estoque",400
 
+        if produto is None:
+            raise "Produto não existente"
+
+        if produto["status"] == 0 or produto["status"] == "desativado":
+            return "produto indisponível",400
+      
         nome = produto["nome"]
         preco = produto["preco_centavo"]
         soma_produto = preco * quantidade
@@ -63,29 +73,43 @@ def mostrar_itens_carrinho():
         if produto is not None:
             subtotal = produto["preco_centavo"] * quantidade
             conteudo_produto = {
-                "ID":produto["ID"],
-                "nome":produto["nome"],
+                "ID": produto["ID"],
+                "nome": produto["nome"],
                 "quantidade": quantidade,
                 "subtotal": subtotal
             }
 
             itens.append(conteudo_produto)
-    return itens
+
+            valor_total = calcular_total(itens)
+            return itens, valor_total
+
 
 
 @app.context_processor
 def fornecer_carrinho():
-    return {"itens_carrinho": mostrar_itens_carrinho()}
+    itens,valor_total = mostrar_itens_carrinho()
 
-@app.route("/retirar", methods=["DELETE"])
+    return {
+        "itens_carrinho": itens,
+        "valor_total": valor_total
+    }
+
+@app.route("/retirar/<int:ID>", methods=["POST"])
 def retirar_carrinho(ID):
-    produto = buscar_produto(int(ID))
     carrinho = session.get("carrinho",{})
-    if request.method == "DELETE":
-        carrinho["ID"](ID)
 
+    carrinho.pop(str(ID),  None)
 
+    session["carrinho"] = carrinho
 
+    return redirect(url_for("index"))
+
+def calcular_total(itens):
+    valor_total = 0
+    for item in itens:
+        valor_total += item["subtotal"]
+    return valor_total
 
 
 
