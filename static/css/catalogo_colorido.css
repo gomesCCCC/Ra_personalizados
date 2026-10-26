@@ -1,5 +1,3 @@
-/* Tema alternativo inspirado na paleta da RA Personalizações.
-   Carregue depois do Bootstrap e use apenas um tema de cada vez. */
 :root {
     --fundo: #0e1015;
     --superficie: #191e27;
@@ -20,7 +18,6 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Compatível com o título original e com o cabeçalho que contém a logo. */
 body > h1 {
     max-width: 1140px;
     margin: 0 auto;
@@ -58,7 +55,6 @@ body > h1 {
     font-weight: 700;
 }
 
-/* A navbar continua sendo o componente original do Bootstrap. */
 .navbar.navbar-light {
     padding: 14px max(16px, calc((100vw - 1110px) / 2));
     background-color: #151923 !important;
@@ -114,7 +110,6 @@ body > h1 {
     object-fit: contain;
 }
 
-/* Mantém o grid e as dimensões do catálogo para comparar os temas. */
 main.container {
     padding-top: 36px !important;
     padding-bottom: 56px !important;
@@ -256,5 +251,18 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     main .card {
         transition: none;
+    }
+}
+
+.carrinho-menu .dropdown-menu {
+    width: 280px;
+    max-width: 90vw;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .carrinho-menu:hover > .dropdown-menu {
+        display: block;
     }
 }

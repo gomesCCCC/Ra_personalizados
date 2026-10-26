@@ -53,9 +53,34 @@
                     <span class="sr-only">(atual)</span>
                 </a>
 
-                <a class="nav-item nav-link" href="#">
-                    Carrinho
-                </a>
+                <div class="nav-item dropdown carrinho-menu">
+    <button
+        class="btn btn-link nav-link dropdown-toggle"
+        type="button"
+        id="botao-carrinho"
+        data-toggle="dropdown"
+        aria-haspopup="true"
+        aria-expanded="false"
+    >
+        Carrinho ({{ itens_carrinho|length }})
+    </button>
+
+    <div
+        class="dropdown-menu p-3"
+        aria-labelledby="botao-carrinho"
+    >
+        {% for item in itens_carrinho %}
+            <div class="mb-3">
+                <strong>{{ item.nome }}</strong>
+                <p class="mb-0">
+                    Quantidade: {{ item.quantidade }}
+                </p>
+            </div>
+        {% else %}
+            <p class="mb-0">Seu carrinho está vazio.</p>
+        {% endfor %}
+    </div>
+</div>
 
                 <a class="nav-item nav-link" href="#">
                     Registro

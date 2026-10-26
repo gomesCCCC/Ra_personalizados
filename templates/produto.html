@@ -68,21 +68,42 @@
                                 {{ estoque }} {{ 'unidade disponível' if estoque == 1 else 'unidades disponíveis' }}
                             </p>
 
-                            <div class="produto-quantidade">
-                                <label for="quantidade">Quantidade:</label>
-                                <input type="number" id="quantidade" name="quantidade"
-                                       value="1" min="1" max="{{ estoque }}"
-                                       aria-describedby="estoque-produto">
-                            </div>
+                            <form
+                               action="{{url_for('adicionar_produto',ID=produto.ID) }}"
+                               method="post"
+                            >
+                                <div class="produto-quantidade">
+                                    <label for="quantidade">Quantidade:</label>
 
-                            <!-- Conecte os botões às rotas de compra antes de habilitá-los. -->
-                            <div class="produto-acoes">
-                                <button type="button" class="botao-comprar" disabled
-                                        aria-describedby="aviso-compra">Comprar agora</button>
-                                <button type="button" class="botao-carrinho" disabled
-                                        aria-describedby="aviso-compra">Adicionar ao carrinho</button>
-                            </div>
-                            <p id="aviso-compra">Compra online em breve.</p>
+                                    <input
+                                        type="number"
+                                        id="quantidade"
+                                        name="quantidade"
+                                        value="1"
+                                        min="1"
+                                        max="{{estoque}}"
+                                        aria-describedby="estoque-produto"
+                                        required
+                                    >
+                                </div>
+                                    <div class="produto-acoes">
+                            <button
+                              type="button"
+                              class="botao-comprar"
+                              disabled
+                             >
+                             Comprar agora
+                             </button>
+
+                           <button
+                           type="submit"
+                           class="botao-carrinho"
+                           >
+                           Adicionar ao carrinho
+                           </button>
+                        </div>
+                      </form>
+                            </form
                         {% else %}
                             <p>Este produto não está disponível para compra agora.</p>
                             <a href="/">Ver outros produtos</a>
