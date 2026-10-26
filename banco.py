@@ -1,5 +1,41 @@
 import sqlite3
 
+##----CAMPO DOS CLIENTES----##
+def cadastrar_cliente(nome,senha,email,rua,cep,bairro,numero,telefone):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("INSERT INTO CLIENTE VALUES(?,?,?,?,?,?,?,?)",(nome,senha,email,rua,cep,bairro,numero,telefone))
+        conexao.commit()
+        cliente = resultado.fetchall()
+        return resultado.lastrowid
+    finally:
+        conexao.close()
+
+def mostrar_cliente():
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("SELECT * FROM CLIENTE")
+        cliente = resultado.fetchall()
+        return  cliente
+    finally:
+        conexao.close()
+
+def buscar_cliente(ID):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute(
+            "SELECT * FROM CLIENTE WHERE ID = ?",
+            (ID,)
+        )
+        cliente = resultado.fetchone()
+        return cliente
+    finally:
+        conexao.close()
+
+##----CAMPO DOS PRODUTOS----##
 def mostrar_produto():
     conexao = sqlite3.connect("personalizado.db")
     try:

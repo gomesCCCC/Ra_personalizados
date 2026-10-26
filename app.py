@@ -1,3 +1,5 @@
+from banco import cadastrar_cliente
+from werkzeug.security import generate_password_hash
 from banco import mostrar_produto,buscar_produto
 from flask import Flask,request,render_template,session, redirect,url_for
 import sqlite3
@@ -5,6 +7,18 @@ import sqlite3
 app = Flask(__name__)
 app.secret_key ="chave_123"
 
+
+class Cliente:
+    def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
+        self.ID = ID
+        self.nome = nome
+        self.senha = senha
+        self.email = email
+        self.rua = rua
+        self.cep = cep
+        self.bairro = bairro
+        self.numero = numero
+        self.numero = numero
 
 class Produto:
     def __init__(self,ID,nome,descricao,preco_centavo,imagem,ativo,estoque):
@@ -47,8 +61,6 @@ def adicionar_produto(ID):
         if produto is None:
             raise "Produto não existente"
 
-        if produto["status"] == 0 or produto["status"] == "desativado":
-            return "produto indisponível",400
       
         nome = produto["nome"]
         preco = produto["preco_centavo"]
@@ -57,8 +69,6 @@ def adicionar_produto(ID):
         carrinho = session.get("carrinho",{})
         carrinho[str(ID)] = quantidade
         session["carrinho"] = carrinho
-
-        print("Carrinho:", session["carrinho"])
 
 
         return render_template("produto.html",produto=produto)
@@ -83,8 +93,6 @@ def mostrar_itens_carrinho():
 
             valor_total = calcular_total(itens)
             return itens, valor_total
-
-
 
 @app.context_processor
 def fornecer_carrinho():
@@ -111,6 +119,56 @@ def calcular_total(itens):
         valor_total += item["subtotal"]
     return valor_total
 
+@app.route("/retirar",methods=["POST"])
+def cadastrar():
+    perfil = {}
+    if request.method == "POST":
+        nome = str(request.form.get("nome"))
+        if nome == "":
+            return "nome não pode ser nulo"
+
+        senha = str(request.form.get("senha"))
+        if len(senha) < 8:
+            return "senha precisa ser maior que 8 dígitos"
+
+        email = str(request.form.get("email"))
+        if email == "":
+            return "email não pode ser nulo"
+
+        rua = str(request.form.get("rua"))
+        if rua == "":
+            return "precisa ter pelo menos uma rua cadastrada"
+
+        cep = str(request.form.get("cep"))
+        if cep == "":
+            return "CEP não pode ser vazio"
+
+        bairro = str(request.form.get("bairro"))
+        if bairro == "":
+            return "precisa ter pelo menos um bairro cadastrado"
+
+        telefone = str(request.form.get("telefone"))
+        if telefone == "" or len(telefone) < 10:
+            return "formato de número inválido"
+
+        numero = str(request.form.get("numero"))
+        if numero == "":
+            return "número não pode ser nulo"
+
+        senha_hash = generate_password_hash(senha)
+
+        id_cliente = cadastrar_cliente(
+            nome=nome,
+            senha=senha_hash,
+            email=email,
+            rua=rua,
+            cep=cep,
+            bairro=bairro,
+            numero=numero,
+            telefone=telefone
+        )
+
+        return "Cliente cadastrado.", 201
 
 
 if __name__ == "__main__":
