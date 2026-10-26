@@ -32,6 +32,10 @@ def apresentar_produto(ID):
 @app.route("/add_produto/<int:ID>", methods=["POST"])
 def adicionar_produto(ID):
     produto = buscar_produto(ID)
+
+    if produto is None:
+        return "Produto não existente",404
+
     if request.method == "POST":
         try:
             quantidade = int(request.form.get("quantidade"))
@@ -44,11 +48,8 @@ def adicionar_produto(ID):
         if quantidade > produto["estoque"]:
             return "Quantidade ultrapassa o estoque",400
 
-        if produto is None:
-            raise "Produto não existente"
-
-        if produto["status"] == 0 or produto["status"] == "desativado":
-            return "produto indisponível",400
+        if produto["ativo"] != "ativo":
+            return "Produto indisponível.", 400
       
         nome = produto["nome"]
         preco = produto["preco_centavo"]
@@ -64,14 +65,15 @@ def adicionar_produto(ID):
         return render_template("produto.html",produto=produto)
 
 def mostrar_itens_carrinho():
-    carrinho = session.get("carrinho",{})
-
+    carrinho = session.get("carrinho", {})
     itens = []
-    for ID,quantidade in carrinho.items():
+
+    for ID, quantidade in carrinho.items():
         produto = buscar_produto(int(ID))
 
         if produto is not None:
             subtotal = produto["preco_centavo"] * quantidade
+
             conteudo_produto = {
                 "ID": produto["ID"],
                 "nome": produto["nome"],
@@ -81,8 +83,8 @@ def mostrar_itens_carrinho():
 
             itens.append(conteudo_produto)
 
-            valor_total = calcular_total(itens)
-            return itens, valor_total
+    valor_total = calcular_total(itens)
+    return itens, valor_total
 
 
 
