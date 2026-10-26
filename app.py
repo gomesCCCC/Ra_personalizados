@@ -112,6 +112,14 @@ def calcular_total(itens):
     return valor_total
 
 
+@app.route("/checkout" ,methods=["GET"])
+def finalizar_compra():
+    itens,valor_total = mostrar_itens_carrinho()
+
+    if not itens:
+        return redirect(url_for("index"))
+    return render_template("checkout.html",itens=itens,valor_total=valor_total)
+
 
 if __name__ == "__main__":
     app.run(debug=True)
