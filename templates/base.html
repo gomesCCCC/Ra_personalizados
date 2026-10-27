@@ -98,10 +98,19 @@
         Remover
     </button>
 </form>
-            </div>
+                        </div>
         {% else %}
             <p class="mb-0">Seu carrinho está vazio.</p>
         {% endfor %}
+
+        {% if itens_carrinho %}
+            <a
+                href="{{ url_for('finalizar_compra') }}"
+                class="btn btn-warning btn-block mt-3"
+            >
+                Finalizar compra
+            </a>
+        {% endif %}
     </div>
 </div>
 

@@ -22,6 +22,18 @@ class Cliente:
         self.numero = numero
         self.numero = numero
 
+class Cliente:
+    def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
+        self.ID = ID
+        self.nome = nome
+        self.senha = senha
+        self.email = email
+        self.rua = rua
+        self.cep = cep
+        self.bairro = bairro
+        self.numero = numero
+        self.numero = numero
+
 class Produto:
     def __init__(self,ID,nome,descricao,preco_centavo,imagem,ativo,estoque):
         self.ID = ID
