@@ -10,8 +10,12 @@
     <main class="cadastro-pagina">
         <a href="/">← Voltar ao catálogo</a>
         <h1>Criar conta</h1>
-        <p id="mensagem-cadastro" class="conta-erro" role="alert" hidden></p>
-        <form id="form-cadastro" class="cadastro-form" action="/retirar" method="post">
+        {% if erro %}
+    <p class="conta-erro" role="alert">{{ erro }}</p>
+{% endif %}
+
+<form id="form-cadastro" class="cadastro-form"
+      action="{{ url_for('cadastrar') }}" method="post">
             <label for="nome">Nome completo</label>
             <input id="nome" name="nome" autocomplete="name" required>
             <label for="email">E-mail</label>
@@ -33,32 +37,5 @@
         </form>
         <p class="cadastro-login">Já tem conta? <a href="/login">Entrar</a></p>
     </main>
-    <script>
-        const formulario = document.querySelector('#form-cadastro');
-        const mensagem = document.querySelector('#mensagem-cadastro');
-        formulario.addEventListener('submit', async (evento) => {
-            evento.preventDefault();
-            const botao = formulario.querySelector('button');
-            botao.disabled = true;
-            mensagem.hidden = true;
-            try {
-                const dados = new FormData(formulario);
-                const resposta = await fetch(formulario.action, { method: 'POST', body: dados });
-                if (resposta.status !== 201) {
-                    const texto = await resposta.text();
-                    throw new Error(resposta.status >= 500 ? 'Não foi possível cadastrar. Tente novamente.' : texto);
-                }
-                const login = await fetch('/login', { method: 'POST', body: new URLSearchParams({
-                    email: dados.get('email'), senha: dados.get('senha')
-                }) });
-                window.location.href = login.ok ? '/' : '/login';
-            } catch (erro) {
-                mensagem.textContent = erro.message;
-                mensagem.hidden = false;
-            } finally {
-                botao.disabled = false;
-            }
-        });
-    </script>
 </body>
 </html>

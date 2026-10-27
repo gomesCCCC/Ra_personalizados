@@ -32,7 +32,9 @@
     <div class="acesso-conta">
         {% if session.get('login') %}
             <span class="nome-cliente">Olá, {{ session.get('nome') or session.get('EMAIL', 'Cliente') }}</span>
-            <a class="conta-link" href="{{ url_for('logout') }}">Sair</a>
+            <form action="{{ url_for('logout') }}" method="post">
+    <button class="conta-link" type="submit">Sair</button>
+</form>
         {% endif %}
     </div>
 </header>
@@ -135,7 +137,7 @@
                 {% endif %}
 
                 {% if not session.get('login') %}
-    <a class="nav-item nav-link" href="{{ url_for('pagina_cadastro') }}">
+    <a class="nav-item nav-link" href="{{ url_for('cadastrar') }}">
         Criar conta
     </a>
 {% endif %}

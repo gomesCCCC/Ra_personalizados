@@ -8,7 +8,6 @@ from pathlib import Path
 app = Flask(__name__)
 app.secret_key ="chave_123"
 
-print(generate_password_hash("teste1234"))
 
 class Cliente:
     def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
@@ -22,17 +21,6 @@ class Cliente:
         self.numero = numero
         self.numero = numero
 
-class Cliente:
-    def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
-        self.ID = ID
-        self.nome = nome
-        self.senha = senha
-        self.email = email
-        self.rua = rua
-        self.cep = cep
-        self.bairro = bairro
-        self.numero = numero
-        self.numero = numero
 
 class Produto:
     def __init__(self,ID,nome,descricao,preco_centavo,imagem,ativo,estoque):
@@ -236,6 +224,18 @@ def cadastrar():
 
         return "Cliente cadastrado.", 201
 
+@app.route("/checkout", methods=["GET"])
+def finalizar_compra():
+    itens, valor_total = mostrar_itens_carrinho()
+
+    if not itens:
+        return redirect(url_for("index"))
+
+    return render_template(
+        "checkout.html",
+        itens=itens,
+        valor_total=valor_total
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
