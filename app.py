@@ -1,10 +1,25 @@
+from banco import cadastrar_cliente
+from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto
 from flask import Flask,request,render_template,session, redirect,url_for
 import sqlite3
+from pathlib import Path
 
 app = Flask(__name__)
 app.secret_key ="chave_123"
 
+
+class Cliente:
+    def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
+        self.ID = ID
+        self.nome = nome
+        self.senha = senha
+        self.email = email
+        self.rua = rua
+        self.cep = cep
+        self.bairro = bairro
+        self.numero = numero
+        self.numero = numero
 
 class Produto:
     def __init__(self,ID,nome,descricao,preco_centavo,imagem,ativo,estoque):
@@ -24,6 +39,55 @@ def index():
     produtos = produto
     return  render_template("base.html",produtos=produtos)
 
+@app.route("/cadastro", methods=["GET"])
+def pagina_cadastro():
+    return render_template("cadastro.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        senha = request.form.get("senha", "")
+
+        conexao = sqlite3.connect("personalizado.db")
+        conexao.row_factory = sqlite3.Row
+
+        try:
+            resultado = conexao.execute(
+                "SELECT * FROM CLIENTE WHERE EMAIL = ?",
+                (email,)
+            )
+            conta = resultado.fetchone()
+        finally:
+            conexao.close()
+
+        if conta and check_password_hash(conta["SENHA"], senha):
+            session["login"] = True
+            session["ID"] = conta["ID"]
+            session["EMAIL"] = conta["EMAIL"]
+
+            return redirect(url_for("index"))
+
+        return render_template(
+            "base.html",
+            produtos=mostrar_produto(),
+            abrir_login=True,
+            erro_login="E-mail ou senha incorretos."
+        ), 401
+
+    return render_template(
+        "base.html",
+        produtos=mostrar_produto(),
+        abrir_login=True
+    )
+
+@app.route("/logout")
+def logout():
+    session.pop("login",None)
+    session.pop("ID",None)
+    session.pop("EMAIL",None)
+    return redirect(url_for("login"))
+
 @app.route("/produto/<int:ID>", methods=["GET","POST"])
 def apresentar_produto(ID):
     produto = buscar_produto(ID)
@@ -32,10 +96,6 @@ def apresentar_produto(ID):
 @app.route("/add_produto/<int:ID>", methods=["POST"])
 def adicionar_produto(ID):
     produto = buscar_produto(ID)
-
-    if produto is None:
-        return "Produto não existente",404
-
     if request.method == "POST":
         try:
             quantidade = int(request.form.get("quantidade"))
@@ -48,8 +108,9 @@ def adicionar_produto(ID):
         if quantidade > produto["estoque"]:
             return "Quantidade ultrapassa o estoque",400
 
-        if produto["ativo"] != "ativo":
-            return "Produto indisponível.", 400
+        if produto is None:
+            raise "Produto não existente"
+
       
         nome = produto["nome"]
         preco = produto["preco_centavo"]
@@ -59,21 +120,18 @@ def adicionar_produto(ID):
         carrinho[str(ID)] = quantidade
         session["carrinho"] = carrinho
 
-        print("Carrinho:", session["carrinho"])
-
 
         return render_template("produto.html",produto=produto)
 
 def mostrar_itens_carrinho():
-    carrinho = session.get("carrinho", {})
-    itens = []
+    carrinho = session.get("carrinho",{})
 
-    for ID, quantidade in carrinho.items():
+    itens = []
+    for ID,quantidade in carrinho.items():
         produto = buscar_produto(int(ID))
 
         if produto is not None:
             subtotal = produto["preco_centavo"] * quantidade
-
             conteudo_produto = {
                 "ID": produto["ID"],
                 "nome": produto["nome"],
@@ -83,10 +141,11 @@ def mostrar_itens_carrinho():
 
             itens.append(conteudo_produto)
 
+
+
+
     valor_total = calcular_total(itens)
     return itens, valor_total
-
-
 
 @app.context_processor
 def fornecer_carrinho():
@@ -113,14 +172,56 @@ def calcular_total(itens):
         valor_total += item["subtotal"]
     return valor_total
 
+@app.route("/retirar",methods=["POST"])
+def cadastrar():
+    perfil = {}
+    if request.method == "POST":
+        nome = str(request.form.get("nome"))
+        if nome == "":
+            return "nome não pode ser nulo"
 
-@app.route("/checkout" ,methods=["GET"])
-def finalizar_compra():
-    itens,valor_total = mostrar_itens_carrinho()
+        senha = str(request.form.get("senha"))
+        if len(senha) < 8:
+            return "senha precisa ser maior que 8 dígitos"
 
-    if not itens:
-        return redirect(url_for("index"))
-    return render_template("checkout.html",itens=itens,valor_total=valor_total)
+        email = request.form.get("email", "").strip().lower()
+        if email == "":
+            return "email não pode ser nulo"
+
+        rua = str(request.form.get("rua"))
+        if rua == "":
+            return "precisa ter pelo menos uma rua cadastrada"
+
+        cep = str(request.form.get("cep"))
+        if cep == "":
+            return "CEP não pode ser vazio"
+
+        bairro = str(request.form.get("bairro"))
+        if bairro == "":
+            return "precisa ter pelo menos um bairro cadastrado"
+
+        telefone = str(request.form.get("telefone"))
+        if telefone == "":
+            return "formato de número inválido"
+
+        numero = str(request.form.get("numero"))
+        if numero == "":
+            return "número não pode ser nulo"
+
+        senha_hash = generate_password_hash(senha)
+
+        id_cliente = cadastrar_cliente(
+            nome=nome,
+            senha=senha_hash,
+            email=email,
+            rua=rua,
+            cep=cep,
+            bairro=bairro,
+            numero=numero,
+            telefone=telefone
+        )
+
+        return "Cliente cadastrado.", 201
 
 
 if __name__ == "__main__":
