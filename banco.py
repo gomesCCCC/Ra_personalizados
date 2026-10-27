@@ -1,6 +1,9 @@
 import sqlite3
 
 ##----CAMPO DOS CLIENTES----##
+
+
+##----CAMPO DOS CLIENTES----##
 def cadastrar_cliente(nome,senha,email,rua,cep,bairro,numero,telefone):
     conexao = sqlite3.connect("personalizado.db")
     try:

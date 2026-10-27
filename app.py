@@ -21,7 +21,6 @@ class Cliente:
         self.numero = numero
         self.numero = numero
 
-
 class Produto:
     def __init__(self,ID,nome,descricao,preco_centavo,imagem,ativo,estoque):
         self.ID = ID
@@ -31,8 +30,6 @@ class Produto:
         self.imagem = imagem
         self.ativo = ativo
         self.estoque = estoque
-
-
 
 @app.route("/")
 def index():
@@ -236,6 +233,8 @@ def finalizar_compra():
         itens=itens,
         valor_total=valor_total
     )
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
