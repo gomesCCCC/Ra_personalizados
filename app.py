@@ -1,12 +1,14 @@
 from banco import cadastrar_cliente
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto
 from flask import Flask,request,render_template,session, redirect,url_for
 import sqlite3
+from pathlib import Path
 
 app = Flask(__name__)
 app.secret_key ="chave_123"
 
+print(generate_password_hash("teste1234"))
 
 class Cliente:
     def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
@@ -37,6 +39,55 @@ def index():
     produto = mostrar_produto()
     produtos = produto
     return  render_template("base.html",produtos=produtos)
+
+@app.route("/cadastro", methods=["GET"])
+def pagina_cadastro():
+    return render_template("cadastro.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        senha = request.form.get("senha", "")
+
+        conexao = sqlite3.connect("personalizado.db")
+        conexao.row_factory = sqlite3.Row
+
+        try:
+            resultado = conexao.execute(
+                "SELECT * FROM CLIENTE WHERE EMAIL = ?",
+                (email,)
+            )
+            conta = resultado.fetchone()
+        finally:
+            conexao.close()
+
+        if conta and check_password_hash(conta["SENHA"], senha):
+            session["login"] = True
+            session["ID"] = conta["ID"]
+            session["EMAIL"] = conta["EMAIL"]
+
+            return redirect(url_for("index"))
+
+        return render_template(
+            "base.html",
+            produtos=mostrar_produto(),
+            abrir_login=True,
+            erro_login="E-mail ou senha incorretos."
+        ), 401
+
+    return render_template(
+        "base.html",
+        produtos=mostrar_produto(),
+        abrir_login=True
+    )
+
+@app.route("/logout")
+def logout():
+    session.pop("login",None)
+    session.pop("ID",None)
+    session.pop("EMAIL",None)
+    return redirect(url_for("login"))
 
 @app.route("/produto/<int:ID>", methods=["GET","POST"])
 def apresentar_produto(ID):
@@ -91,8 +142,11 @@ def mostrar_itens_carrinho():
 
             itens.append(conteudo_produto)
 
-            valor_total = calcular_total(itens)
-            return itens, valor_total
+
+
+
+    valor_total = calcular_total(itens)
+    return itens, valor_total
 
 @app.context_processor
 def fornecer_carrinho():
@@ -131,7 +185,7 @@ def cadastrar():
         if len(senha) < 8:
             return "senha precisa ser maior que 8 dígitos"
 
-        email = str(request.form.get("email"))
+        email = request.form.get("email", "").strip().lower()
         if email == "":
             return "email não pode ser nulo"
 
@@ -148,7 +202,7 @@ def cadastrar():
             return "precisa ter pelo menos um bairro cadastrado"
 
         telefone = str(request.form.get("telefone"))
-        if telefone == "" or len(telefone) < 10:
+        if telefone == "":
             return "formato de número inválido"
 
         numero = str(request.form.get("numero"))

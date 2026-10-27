@@ -266,3 +266,344 @@ button:focus-visible {
         display: block;
     }
 }
+
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+main .card-text,
+main .card-text.text-muted {
+    margin-bottom: 24px;
+    color: var(--texto-secundario) !important;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+main .card-body > p:last-child {
+    color: var(--amarelo);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--azul);
+    outline-offset: 4px;
+}
+
+@media (max-width: 575.98px) {
+    body > h1 {
+        padding: 20px 16px;
+        font-size: 1.6rem;
+    }
+
+    .cabecalho-loja {
+        gap: 14px;
+    }
+
+    .logo-loja {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cabecalho-loja h1 {
+        font-size: 1.5rem;
+    }
+
+    main.container {
+        padding-top: 24px !important;
+    }
+
+    main .card-img-top,
+    main .imagem-produto {
+        height: 270px;
+    }
+
+    main .card > div.bg-light {
+        min-height: 270px;
+    }
+
+    main .card-body {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .card {
+        transition: none;
+    }
+}
+
+
+.cabecalho-loja { justify-content: space-between; }
+.acesso-conta { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.acesso-conta > form { margin: 0; }
+.nome-cliente { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta-link { padding: 8px; border: 0; background: transparent; color: #ffdc32; cursor: pointer; }
+.login-menu { position: relative; }
+.login-menu > summary { padding: 9px 18px; border: 1px solid #39b9ff; border-radius: 6px; list-style: none; cursor: pointer; }
+.login-menu > summary::-webkit-details-marker { display: none; }
+.login-caixa { position: absolute; top: calc(100% + 10px); right: 0; z-index: 1050; width: 300px; max-width: calc(100vw - 32px); padding: 22px; border: 1px solid #354151; border-radius: 10px; background: #191e27; color: #f5f8fc; box-shadow: 0 8px 25px #0006; }
+.login-caixa h2 { margin: 0 0 18px; font-size: 1.2rem; }
+.login-caixa form, .cadastro-form, .endereco-opcional > div { display: flex; flex-direction: column; }
+.login-caixa label, .cadastro-form label { margin: 12px 0 5px; font-size: .9rem; }
+.login-caixa input, .cadastro-form input { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #526174; border-radius: 5px; background: #0e1015; color: #f5f8fc; font: inherit; }
+.login-caixa input:focus, .cadastro-form input:focus { outline: 2px solid #39b9ff; outline-offset: 2px; }
+.conta-botao { display: block; width: 100%; margin-top: 20px; padding: 11px 16px; border: 0; border-radius: 5px; background: #ffdc32; color: #151923; font: inherit; font-weight: 700; cursor: pointer; }
+.conta-botao:hover { background: #ffe76b; }
+.conta-botao:focus-visible, .conta-link:focus-visible, .login-menu > summary:focus-visible, .endereco-opcional > summary:focus-visible { outline: 2px solid #39b9ff; outline-offset: 4px; }
+.cabecalho-loja .criar-conta-link { display: block; margin-top: 16px; border-radius: 0; color: #39b9ff; font-size: .85rem; }
+.conta-erro { padding: 10px 12px; border: 1px solid #b75550; border-radius: 5px; background: #352025; color: #ffc5bf; font-size: .9rem; }
+.cadastro-pagina { box-sizing: border-box; width: calc(100% - 32px); max-width: 480px; margin: 40px auto; padding: 26px; border: 1px solid #354151; border-radius: 10px; background: #191e27; }
+.cadastro-pagina a { color: #39b9ff; }
+.cadastro-pagina h1 { margin: 22px 0 10px; font-size: 1.7rem; }
+.cadastro-form small { margin-top: 6px; color: #bec8d7; }
+.endereco-opcional { margin-top: 22px; padding-top: 16px; border-top: 1px solid #354151; }
+.endereco-opcional > summary { color: #bec8d7; cursor: pointer; }
+.cadastro-login { margin: 20px 0 0; text-align: center; font-size: .9rem; }
+.carrinho-menu .dropdown-menu { width: 300px; max-width: 90vw; max-height: 380px; overflow-y: auto; background: #191e27; color: #f5f8fc; border-color: #354151; }
+@media (hover: hover) and (pointer: fine) { .carrinho-menu:hover > .dropdown-menu { display: block; } }
+@media (max-width: 575px) {
+    .cabecalho-loja { padding-inline: 16px; gap: 12px; }
+    .acesso-conta { gap: 8px; }
+    .nome-cliente { max-width: 140px; font-size: .85rem; }
+    .login-caixa input, .cadastro-form input { font-size: 16px; }
+    .cadastro-pagina { margin: 24px auto; padding: 22px; }
+}
+
+.acesso-conta { min-width: 0; }
+.acesso-conta .nome-cliente { overflow-wrap: anywhere; }
+
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+main .card-text,
+main .card-text.text-muted {
+    margin-bottom: 24px;
+    color: var(--texto-secundario) !important;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+main .card-body > p:last-child {
+    color: var(--amarelo);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--azul);
+    outline-offset: 4px;
+}
+
+@media (max-width: 575.98px) {
+    body > h1 {
+        padding: 20px 16px;
+        font-size: 1.6rem;
+    }
+
+    .cabecalho-loja {
+        gap: 14px;
+    }
+
+    .logo-loja {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cabecalho-loja h1 {
+        font-size: 1.5rem;
+    }
+
+    main.container {
+        padding-top: 24px !important;
+    }
+
+    main .card-img-top,
+    main .imagem-produto {
+        height: 270px;
+    }
+
+    main .card > div.bg-light {
+        min-height: 270px;
+    }
+
+    main .card-body {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .card {
+        transition: none;
+    }
+}
+
+
+.cabecalho-loja { justify-content: space-between; }
+.acesso-conta { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.acesso-conta > form { margin: 0; }
+.nome-cliente { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta-link { padding: 8px; border: 0; background: transparent; color: #ffdc32; cursor: pointer; }
+.login-menu { position: relative; }
+.login-menu > summary { padding: 9px 18px; border: 1px solid #39b9ff; border-radius: 6px; list-style: none; cursor: pointer; }
+.login-menu > summary::-webkit-details-marker { display: none; }
+.login-caixa { position: absolute; top: calc(100% + 10px); right: 0; z-index: 1050; width: 300px; max-width: calc(100vw - 32px); padding: 22px; border: 1px solid #354151; border-radius: 10px; background: #191e27; color: #f5f8fc; box-shadow: 0 8px 25px #0006; }
+.login-caixa h2 { margin: 0 0 18px; font-size: 1.2rem; }
+.login-caixa form, .cadastro-form, .endereco-opcional > div { display: flex; flex-direction: column; }
+.login-caixa label, .cadastro-form label { margin: 12px 0 5px; font-size: .9rem; }
+.login-caixa input, .cadastro-form input { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #526174; border-radius: 5px; background: #0e1015; color: #f5f8fc; font: inherit; }
+.login-caixa input:focus, .cadastro-form input:focus { outline: 2px solid #39b9ff; outline-offset: 2px; }
+.conta-botao { display: block; width: 100%; margin-top: 20px; padding: 11px 16px; border: 0; border-radius: 5px; background: #ffdc32; color: #151923; font: inherit; font-weight: 700; cursor: pointer; }
+.conta-botao:hover { background: #ffe76b; }
+.conta-botao:focus-visible, .conta-link:focus-visible, .login-menu > summary:focus-visible, .endereco-opcional > summary:focus-visible { outline: 2px solid #39b9ff; outline-offset: 4px; }
+.criar-conta-link { display: block; margin-top: 16px; border-radius: 0; color: #39b9ff; font-size: .85rem; }
+.conta-erro { padding: 10px 12px; border: 1px solid #b75550; border-radius: 5px; background: #352025; color: #ffc5bf; font-size: .9rem; }
+.cadastro-pagina { box-sizing: border-box; width: calc(100% - 32px); max-width: 480px; margin: 40px auto; padding: 26px; border: 1px solid #354151; border-radius: 10px; background: #191e27; }
+.cadastro-pagina a { color: #39b9ff; }
+.cadastro-pagina h1 { margin: 22px 0 10px; font-size: 1.7rem; }
+.cadastro-form small { margin-top: 6px; color: #bec8d7; }
+.endereco-opcional { margin-top: 22px; padding-top: 16px; border-top: 1px solid #354151; }
+.endereco-opcional > summary { color: #bec8d7; cursor: pointer; }
+.cadastro-login { margin: 20px 0 0; text-align: center; font-size: .9rem; }
+.carrinho-menu .dropdown-menu { width: 300px; max-width: 90vw; max-height: 380px; overflow-y: auto; background: #191e27; color: #f5f8fc; border-color: #354151; }
+@media (hover: hover) and (pointer: fine) { .carrinho-menu:hover > .dropdown-menu { display: block; } }
+@media (max-width: 575px) {
+    .cabecalho-loja { padding-inline: 16px; gap: 12px; }
+    .acesso-conta { gap: 8px; }
+    .nome-cliente { max-width: 140px; font-size: .85rem; }
+    .login-caixa input, .cadastro-form input { font-size: 16px; }
+    .cadastro-pagina { margin: 24px auto; padding: 22px; }
+}
+
+.acesso-conta { min-width: 0; }
+.acesso-conta .nome-cliente { overflow-wrap: anywhere; }
+
+.navbar .login-menu > summary { border: 0; border-radius: 0; padding: 8px; }
+.navbar .login-caixa { right: auto; left: 0; }
+@media (max-width: 991px) {
+    .navbar .login-menu > summary { padding-left: 0; }
+    .navbar .login-caixa { position: static; margin: 8px 0; max-width: 100%; }
+}
+
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+main .card-text,
+main .card-text.text-muted {
+    margin-bottom: 24px;
+    color: var(--texto-secundario) !important;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+main .card-body > p:last-child {
+    color: var(--amarelo);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--azul);
+    outline-offset: 4px;
+}
+
+@media (max-width: 575.98px) {
+    body > h1 {
+        padding: 20px 16px;
+        font-size: 1.6rem;
+    }
+
+    .cabecalho-loja {
+        gap: 14px;
+    }
+
+    .logo-loja {
+        width: 80px;
+        height: 80px;
+    }
+
+    .cabecalho-loja h1 {
+        font-size: 1.5rem;
+    }
+
+    main.container {
+        padding-top: 24px !important;
+    }
+
+    main .card-img-top,
+    main .imagem-produto {
+        height: 270px;
+    }
+
+    main .card > div.bg-light {
+        min-height: 270px;
+    }
+
+    main .card-body {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .card {
+        transition: none;
+    }
+}
+
+
+.cabecalho-loja { justify-content: space-between; }
+.acesso-conta { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.acesso-conta > form { margin: 0; }
+.nome-cliente { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta-link { padding: 8px; border: 0; background: transparent; color: #ffdc32; cursor: pointer; }
+.login-menu { position: relative; }
+.login-menu > summary { padding: 9px 18px; border: 1px solid #39b9ff; border-radius: 6px; list-style: none; cursor: pointer; }
+.login-menu > summary::-webkit-details-marker { display: none; }
+.login-caixa { position: absolute; top: calc(100% + 10px); right: 0; z-index: 1050; width: 300px; max-width: calc(100vw - 32px); padding: 22px; border: 1px solid #354151; border-radius: 10px; background: #191e27; color: #f5f8fc; box-shadow: 0 8px 25px #0006; }
+.login-caixa h2 { margin: 0 0 18px; font-size: 1.2rem; }
+.login-caixa form, .cadastro-form, .endereco-opcional > div { display: flex; flex-direction: column; }
+.login-caixa label, .cadastro-form label { margin: 12px 0 5px; font-size: .9rem; }
+.login-caixa input, .cadastro-form input { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #526174; border-radius: 5px; background: #0e1015; color: #f5f8fc; font: inherit; }
+.login-caixa input:focus, .cadastro-form input:focus { outline: 2px solid #39b9ff; outline-offset: 2px; }
+.conta-botao { display: block; width: 100%; margin-top: 20px; padding: 11px 16px; border: 0; border-radius: 5px; background: #ffdc32; color: #151923; font: inherit; font-weight: 700; cursor: pointer; }
+.conta-botao:hover { background: #ffe76b; }
+.conta-botao:focus-visible, .conta-link:focus-visible, .login-menu > summary:focus-visible, .endereco-opcional > summary:focus-visible { outline: 2px solid #39b9ff; outline-offset: 4px; }
+.criar-conta-link { display: block; margin-top: 16px; border-radius: 0; color: #39b9ff; font-size: .85rem; }
+.conta-erro { padding: 10px 12px; border: 1px solid #b75550; border-radius: 5px; background: #352025; color: #ffc5bf; font-size: .9rem; }
+.cadastro-pagina { box-sizing: border-box; width: calc(100% - 32px); max-width: 480px; margin: 40px auto; padding: 26px; border: 1px solid #354151; border-radius: 10px; background: #191e27; }
+.cadastro-pagina a { color: #39b9ff; }
+.cadastro-pagina h1 { margin: 22px 0 10px; font-size: 1.7rem; }
+.cadastro-form small { margin-top: 6px; color: #bec8d7; }
+.endereco-opcional { margin-top: 22px; padding-top: 16px; border-top: 1px solid #354151; }
+.endereco-opcional > summary { color: #bec8d7; cursor: pointer; }
+.cadastro-login { margin: 20px 0 0; text-align: center; font-size: .9rem; }
+.carrinho-menu .dropdown-menu { width: 300px; max-width: 90vw; max-height: 380px; overflow-y: auto; background: #191e27; color: #f5f8fc; border-color: #354151; }
+@media (hover: hover) and (pointer: fine) { .carrinho-menu:hover > .dropdown-menu { display: block; } }
+@media (max-width: 575px) {
+    .cabecalho-loja { padding-inline: 16px; gap: 12px; }
+    .acesso-conta { gap: 8px; }
+    .nome-cliente { max-width: 140px; font-size: .85rem; }
+    .login-caixa input, .cadastro-form input { font-size: 16px; }
+    .cadastro-pagina { margin: 24px auto; padding: 22px; }
+}
+
+.acesso-conta { min-width: 0; }
+.acesso-conta .nome-cliente { overflow-wrap: anywhere; }
+
+.navbar .login-menu > summary { border: 0; border-radius: 0; padding: 8px; }
+.navbar .login-caixa { right: auto; left: 0; }
+@media (max-width: 991px) {
+    .navbar .login-menu > summary { padding-left: 0; }
+    .navbar .login-caixa { position: static; margin: 8px 0; max-width: 100%; }
+}

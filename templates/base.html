@@ -29,6 +29,12 @@
         >
     </a>
 
+    <div class="acesso-conta">
+        {% if session.get('login') %}
+            <span class="nome-cliente">Olá, {{ session.get('nome') or session.get('EMAIL', 'Cliente') }}</span>
+            <a class="conta-link" href="{{ url_for('logout') }}">Sair</a>
+        {% endif %}
+    </div>
 </header>
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
@@ -46,7 +52,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+        <div class="collapse navbar-collapse{% if abrir_login|default(false) %} show{% endif %}" id="navbarNavAltMarkup">
             <div class="navbar-nav">
                 <a class="nav-item nav-link active" href="/">
                     Catálogo
@@ -99,13 +105,36 @@
     </div>
 </div>
 
-                <a class="nav-item nav-link" href="#">
-                    Registro
-                </a>
+                {% if not session.get('login') %}
+            <details class="login-menu nav-item" {% if abrir_login|default(false) %}open{% endif %}>
+                <summary class="nav-link">Entrar</summary>
+                <div class="login-caixa">
+                    <h2>Entrar na conta</h2>
+                    {% if erro_login|default('') %}
+                        <p class="conta-erro" role="alert">{{ erro_login }}</p>
+                    {% endif %}
+                    <form action="{{ url_for('login') }}" method="post">
+                        <label for="login-email">E-mail</label>
+                        <input id="login-email" name="email" type="email" autocomplete="username" required>
+                        <label for="login-senha">Senha</label>
+                        <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
+                        <button class="conta-botao" type="submit">Entrar</button>
+                    </form>
+                    <a class="criar-conta-link" href="{{ url_for('pagina_cadastro') }}">Não tenho conta. Criar cadastro</a>
+                </div>
+            </details>
+                {% endif %}
+
+                {% if not session.get('login') %}
+    <a class="nav-item nav-link" href="{{ url_for('pagina_cadastro') }}">
+        Criar conta
+    </a>
+{% endif %}
             </div>
         </div>
     </nav>
 
+    {% block conteudo %}
     <main class="container py-4">
         <h2 class="h3 mb-4">Nossos produtos</h2>
 
@@ -165,6 +194,7 @@
             {% endfor %}
         </div>
     </main>
+    {% endblock %}
 
     <script
         src="https://code.jquery.com/jquery-3.3.1.slim.min.js"

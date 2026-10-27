@@ -5,9 +5,13 @@ def cadastrar_cliente(nome,senha,email,rua,cep,bairro,numero,telefone):
     conexao = sqlite3.connect("personalizado.db")
     try:
         conexao.row_factory = sqlite3.Row
-        resultado = conexao.execute("INSERT INTO CLIENTE VALUES(?,?,?,?,?,?,?,?)",(nome,senha,email,rua,cep,bairro,numero,telefone))
+        resultado = conexao.execute(
+            """INSERT INTO CLIENTE
+               (NOME, SENHA, EMAIL, RUA, CEP, BAIRRO, NUMERO, TELEFONE)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (nome, senha, email, rua, cep, bairro, numero, telefone)
+        )
         conexao.commit()
-        cliente = resultado.fetchall()
         return resultado.lastrowid
     finally:
         conexao.close()
