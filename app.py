@@ -1,4 +1,4 @@
-from banco import cadastrar_cliente
+from banco import cadastrar_cliente, inserir_pedido
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto
 from flask import Flask,request,render_template,session, redirect,url_for
@@ -7,7 +7,6 @@ from pathlib import Path
 
 app = Flask(__name__)
 app.secret_key ="chave_123"
-
 
 class Cliente:
     def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
@@ -134,7 +133,8 @@ def mostrar_itens_carrinho():
                 "ID": produto["ID"],
                 "nome": produto["nome"],
                 "quantidade": quantidade,
-                "subtotal": subtotal
+                "subtotal": subtotal,
+                "valor_unitario": produto["preco_centavo"],
             }
 
             itens.append(conteudo_produto)
@@ -227,12 +227,35 @@ def finalizar_compra():
 
     if not itens:
         return redirect(url_for("index"))
-
     return render_template(
         "checkout.html",
         itens=itens,
         valor_total=valor_total
     )
+
+@app.route("/checkout", methods=["POST"])
+def listar_pedido():
+    if not session.get("login"):
+        return redirect(url_for("login"))
+
+    itens, valor_total = mostrar_itens_carrinho()
+
+    if not itens:
+        return redirect(url_for("index"))
+
+
+    id_pedido = inserir_pedido(session["ID"], itens, valor_total)
+
+    session.pop("carrinho",None)
+
+    return redirect(url_for("index"))
+
+    return render_template(
+        "admin.html",
+        id = id_pedido,
+     )
+
+#inserir_pedido(valor_total)
 
 
 

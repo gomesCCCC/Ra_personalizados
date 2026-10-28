@@ -1,6 +1,36 @@
 import sqlite3
+from datetime import datetime
 
-##----CAMPO DOS CLIENTES----##
+
+
+##----CAMPO DOS PEDIDOS----##
+def inserir_pedido(id_cliente,itens,valor_total):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        data_pedido = datetime.now()
+        data_pedido = data_pedido.strftime("%x")
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute(
+            """INSERT INTO PEDIDO (ID_CLIENTE,VALOR,STATUS,DATA) values (?,?,?,?)
+        """,(id_cliente,valor_total,"pendente",data_pedido))
+        id_pedido = resultado.lastrowid
+
+        for produto in itens:
+            lista_item = conexao.execute("""INSERT INTO ITEM_PEDIDO (ID_PEDIDO, ID_PRODUTO, QUANTIDADE, VALOR_UNITARIO) VALUES (?,?,?,?)""",(
+    id_pedido,
+    produto["ID"],
+    produto["quantidade"],
+    produto["valor_unitario"]
+))
+
+        conexao.commit()
+        return id_pedido
+    except Exception:
+        conexao.rollback()
+        raise
+    finally:
+        conexao.close()
+
 
 
 ##----CAMPO DOS CLIENTES----##
