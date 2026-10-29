@@ -22,8 +22,10 @@ def inserir_pedido(id_cliente,itens,valor_total):
     produto["quantidade"],
     produto["valor_unitario"]
 ))
+        reduzir_produto(conexao,produto["quantidade"],produto["ID"])
 
         conexao.commit()
+
         return id_pedido
     except Exception:
         conexao.rollback()
@@ -87,8 +89,37 @@ def buscar_produto(ID):
    conexao = sqlite3.connect("personalizado.db")
    try:
        conexao.row_factory = sqlite3.Row
-       resultado = conexao.execute("SELECT * FROM PRODUTO WHERE ID = ?", (ID,))
+       resultado = conexao.execute("SELECT ESTOQUE FROM PRODUTO WHERE ID = ?", (ID,))
        produto = resultado.fetchone()
+
        return produto
    finally:
        conexao.close()
+
+def reduzir_produto(quantia,ID):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        estoque = conexao.execute("SELECT * FROM PRODUTO WHERE ID = ?", (ID,))
+
+        produto = estoque.fetchone()
+
+        if produto is None:
+             raise ValueError ("Produto não foi encontrado")
+
+        if produto["estoque"] < quantia:
+            raise  ValueError ("Produto não estoque o suficiente")
+
+        resultado = conexao.execute("""
+        UPDADE PRODUTO SE ESTOQUE = ESTOQUE - ? WHERE ID = ? AND ESTOQUE >= ?""",(quantia,ID,quantia))
+
+        if resultado.rowcount !=1:
+            raise ValueError("não foi possível reduzir o estoque")
+
+
+    finally:
+        conexao.close()
+
+
+
+

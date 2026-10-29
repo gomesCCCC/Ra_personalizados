@@ -1,4 +1,4 @@
-from banco import cadastrar_cliente, inserir_pedido
+from banco import cadastrar_cliente, inserir_pedido, reduzir_produto
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto
 from flask import Flask,request,render_template,session, redirect,url_for
@@ -136,6 +136,8 @@ def mostrar_itens_carrinho():
                 "subtotal": subtotal,
                 "valor_unitario": produto["preco_centavo"],
             }
+            quantidade_produto = conteudo_produto["quantidade"]
+            id_produto = conteudo_produto["ID"]
 
             itens.append(conteudo_produto)
 
