@@ -16,13 +16,14 @@ def inserir_pedido(id_cliente,itens,valor_total):
         id_pedido = resultado.lastrowid
 
         for produto in itens:
+            reduzir_produto(conexao, produto["quantidade"], produto["ID"])
+
             lista_item = conexao.execute("""INSERT INTO ITEM_PEDIDO (ID_PEDIDO, ID_PRODUTO, QUANTIDADE, VALOR_UNITARIO) VALUES (?,?,?,?)""",(
     id_pedido,
     produto["ID"],
     produto["quantidade"],
     produto["valor_unitario"]
 ))
-        reduzir_produto(conexao,produto["quantidade"],produto["ID"])
 
         conexao.commit()
 
@@ -89,7 +90,7 @@ def buscar_produto(ID):
    conexao = sqlite3.connect("personalizado.db")
    try:
        conexao.row_factory = sqlite3.Row
-       resultado = conexao.execute("SELECT ESTOQUE FROM PRODUTO WHERE ID = ?", (ID,))
+       resultado = conexao.execute("SELECT * FROM PRODUTO WHERE ID = ?", (ID,))
        produto = resultado.fetchone()
 
        return produto
@@ -99,7 +100,6 @@ def buscar_produto(ID):
 def reduzir_produto(quantia,ID):
     conexao = sqlite3.connect("personalizado.db")
     try:
-        conexao.row_factory = sqlite3.Row
         estoque = conexao.execute("SELECT * FROM PRODUTO WHERE ID = ?", (ID,))
 
         produto = estoque.fetchone()
