@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
 </head>
 <body class="checkout">
-    {# Os valores já chegam em reais; apenas formatamos a exibição. #}
     {% macro moeda(valor) -%}
         R$ {{ "{:,.2f}".format(valor)|replace(",", "_")|replace(".", ",")|replace("_", ".") }}
     {%- endmacro %}
@@ -84,8 +83,7 @@
                         <span class="checkout-obrigatorios">* Campos obrigatórios</span>
                     </div>
 
-                    {# A rota atual usa GET. Habilite a confirmação só após implementar o POST. #}
-                    <form id="form-checkout" class="checkout-formulario" action="{{ url_for('finalizar_compra') }}" method="post">
+                    <form id="form-checkout" class="checkout-formulario" action="{{ url_for('confirmar_pagamento') }}" method="post">
                         {# Compatível com Flask-WTF quando a proteção CSRF for configurada. #}
                         {% if csrf_token is defined %}
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -135,7 +133,7 @@
                         <small>Entrega e eventuais custos adicionais ainda não estão incluídos.</small>
                     </div>
 
-                    <button class="checkout-confirmar" type="submit" form="form-checkout" disabled aria-describedby="aviso-confirmacao">
+                    <button class="checkout-confirmar" type="submit" form="form-checkout" aria-describedby="aviso-confirmacao">
                         Confirmar pedido <span aria-hidden="true">→</span>
                     </button>
                     <p id="aviso-confirmacao" class="checkout-aviso">A confirmação do pedido e o pagamento estarão disponíveis em breve.</p>

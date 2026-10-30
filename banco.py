@@ -4,6 +4,7 @@ from datetime import datetime
 
 
 ##----CAMPO DOS PEDIDOS----##
+
 def inserir_pedido(id_cliente,itens,valor_total):
     conexao = sqlite3.connect("personalizado.db")
     try:
@@ -17,7 +18,6 @@ def inserir_pedido(id_cliente,itens,valor_total):
 
         for produto in itens:
             reduzir_produto(conexao, produto["quantidade"], produto["ID"])
-
             lista_item = conexao.execute("""INSERT INTO ITEM_PEDIDO (ID_PEDIDO, ID_PRODUTO, QUANTIDADE, VALOR_UNITARIO) VALUES (?,?,?,?)""",(
     id_pedido,
     produto["ID"],
@@ -26,11 +26,25 @@ def inserir_pedido(id_cliente,itens,valor_total):
 ))
 
         conexao.commit()
-
+        mudar_status_pedido(id_pedido)
         return id_pedido
     except Exception:
         conexao.rollback()
         raise
+    finally:
+        conexao.close()
+
+def mudar_status_pedido(id_pedido):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        if id_pedido is None:
+            raise ValueError("pedido não existe")
+
+        novo_status = "finalizado"
+        consulta = conexao.execute("UPDATE PEDIDO SET STATUS = ? WHERE ID = ?",(novo_status,id_pedido))
+
+        return "Pedido finalizado"
     finally:
         conexao.close()
 
@@ -97,8 +111,7 @@ def buscar_produto(ID):
    finally:
        conexao.close()
 
-def reduzir_produto(quantia,ID):
-    conexao = sqlite3.connect("personalizado.db")
+def reduzir_produto(conexao,quantia,ID):
     try:
         estoque = conexao.execute("SELECT * FROM PRODUTO WHERE ID = ?", (ID,))
 
@@ -111,14 +124,14 @@ def reduzir_produto(quantia,ID):
             raise  ValueError ("Produto não estoque o suficiente")
 
         resultado = conexao.execute("""
-        UPDADE PRODUTO SE ESTOQUE = ESTOQUE - ? WHERE ID = ? AND ESTOQUE >= ?""",(quantia,ID,quantia))
+        UPDATE PRODUTO SET ESTOQUE = ESTOQUE - ? WHERE ID = ? AND ESTOQUE >= ?""",(quantia,ID,quantia))
 
         if resultado.rowcount !=1:
             raise ValueError("não foi possível reduzir o estoque")
+    except ValueError as error:
+        print("erro:",error)
+        raise
 
-
-    finally:
-        conexao.close()
 
 
 

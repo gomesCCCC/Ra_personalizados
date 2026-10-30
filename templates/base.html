@@ -107,7 +107,7 @@
 
         {% if itens_carrinho %}
             <a
-                href="{{ url_for('finalizar_compra') }}"
+                href="{{ url_for('confirmar_pagamento') }}"
                 class="btn btn-warning btn-block mt-3"
             >
                 Finalizar compra
@@ -131,13 +131,13 @@
                         <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
                         <button class="conta-botao" type="submit">Entrar</button>
                     </form>
-                    <a class="criar-conta-link" href="{{ url_for('pagina_cadastro') }}">Não tenho conta. Criar cadastro</a>
+                    <a class="criar-conta-link" href="{{ url_for('cadastrar') }}">Não tenho conta. Criar cadastro</a>
                 </div>
             </details>
                 {% endif %}
 
                 {% if not session.get('login') %}
-    <a class="nav-item nav-link" href="{{ url_for('cadastrar') }}">
+    <a class="nav-item nav-link" href="{{ url_for('pagina_cadastro') }}">
         Criar conta
     </a>
 {% endif %}

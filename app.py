@@ -1,4 +1,4 @@
-from banco import cadastrar_cliente, inserir_pedido, reduzir_produto
+from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto
 from flask import Flask,request,render_template,session, redirect,url_for
@@ -36,7 +36,7 @@ def index():
     produtos = produto
     return  render_template("base.html",produtos=produtos)
 
-@app.route("/cadastro", methods=["GET"])
+@app.route("/cadastrar", methods=["GET"])
 def pagina_cadastro():
     return render_template("cadastro.html")
 
@@ -78,7 +78,7 @@ def login():
         abrir_login=True
     )
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     session.pop("login",None)
     session.pop("ID",None)
@@ -137,9 +137,10 @@ def mostrar_itens_carrinho():
                 "valor_unitario": produto["preco_centavo"],
             }
             quantidade_produto = conteudo_produto["quantidade"]
-            id_produto = conteudo_produto["ID"]
 
             itens.append(conteudo_produto)
+
+
 
 
 
@@ -172,7 +173,7 @@ def calcular_total(itens):
         valor_total += item["subtotal"]
     return valor_total
 
-@app.route("/retirar",methods=["POST"])
+@app.route("/cadastrar",methods=["POST"])
 def cadastrar():
     perfil = {}
     if request.method == "POST":
@@ -235,28 +236,35 @@ def finalizar_compra():
         valor_total=valor_total
     )
 
+
 @app.route("/checkout", methods=["POST"])
-def listar_pedido():
+def confirmar_pagamento():
     if not session.get("login"):
         return redirect(url_for("login"))
 
+    id_cliente = session["ID"]
     itens, valor_total = mostrar_itens_carrinho()
 
     if not itens:
         return redirect(url_for("index"))
 
+    pedido_id = inserir_pedido(id_cliente, itens, valor_total)
 
-    id_pedido = inserir_pedido(session["ID"], itens, valor_total)
+    session.pop("carrinho", None)
 
-    session.pop("carrinho",None)
+    return f"Pedido {pedido_id} registrado para teste.", 201
 
-    return redirect(url_for("index"))
 
-    return render_template(
-        "admin.html",
-        id = id_pedido,
-     )
 
+
+
+
+
+
+
+
+
+#eu não me lembro pra que essa variável servia mas vai ficar ai mesmo fds
 #inserir_pedido(valor_total)
 
 
