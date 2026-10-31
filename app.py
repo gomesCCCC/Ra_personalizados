@@ -248,8 +248,15 @@ def confirmar_pagamento():
     if not itens:
         return redirect(url_for("index"))
 
-    pedido_id = inserir_pedido(id_cliente, itens, valor_total)
-
+    try:
+        pedido_id = inserir_pedido(id_cliente, itens, valor_total)
+    except ValueError as error:
+        return render_template(
+            "checkout.html",
+            itens = itens,
+            valor_total = valor_total,
+            error=error
+        )
     session.pop("carrinho", None)
 
     return f"Pedido {pedido_id} registrado para teste.", 201

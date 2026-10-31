@@ -210,3 +210,11 @@
 @media (prefers-reduced-motion: reduce) {
     .checkout { scroll-behavior: auto; }
 }
+
+.checkout-erro {
+    padding: 12px;
+    color: #ffb4b4;
+    background: #3b1d24;
+    border: 1px solid #b94a59;
+    border-radius: 8px;
+}

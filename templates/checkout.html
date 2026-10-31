@@ -82,7 +82,11 @@
                         </div>
                         <span class="checkout-obrigatorios">* Campos obrigatórios</span>
                     </div>
-
+                    {% if error %}
+    <p class="checkout-erro" role="alert">
+        {{ error }}
+    </p>
+{% endif %}
                     <form id="form-checkout" class="checkout-formulario" action="{{ url_for('confirmar_pagamento') }}" method="post">
                         {# Compatível com Flask-WTF quando a proteção CSRF for configurada. #}
                         {% if csrf_token is defined %}

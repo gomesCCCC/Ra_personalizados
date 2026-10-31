@@ -121,7 +121,7 @@ def reduzir_produto(conexao,quantia,ID):
              raise ValueError ("Produto não foi encontrado")
 
         if produto["estoque"] < quantia:
-            raise  ValueError ("Produto não estoque o suficiente")
+            raise  ValueError ("Produto não tem estoque o suficiente")
 
         resultado = conexao.execute("""
         UPDATE PRODUTO SET ESTOQUE = ESTOQUE - ? WHERE ID = ? AND ESTOQUE >= ?""",(quantia,ID,quantia))
