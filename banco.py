@@ -5,6 +5,32 @@ from datetime import datetime
 
 ##----CAMPO DOS PEDIDOS----##
 
+
+
+def retornar_pedido(id_pedido):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute(
+            "SELECT * FROM ITEM_PEDIDO WHERE ID_PEDIDO = ?",(id_pedido,)
+        )
+        itens = resultado.fetchall()
+
+        nomes = []
+        for item in itens:
+            resultado_nome = conexao.execute(
+                "SELECT NOME FROM PRODUTO WHERE ID = ?",(item["ID_PRODUTO"],)
+            )
+
+            produto = resultado_nome.fetchone()
+            if produto is None:
+                raise ValueError("Produto do pedido não encontrado")
+
+            nomes.append(produto["NOME"])
+        return itens, nomes
+    finally:
+        conexao.close()
+
 def inserir_pedido(id_cliente,itens,valor_total):
     conexao = sqlite3.connect("personalizado.db")
     try:
@@ -25,8 +51,9 @@ def inserir_pedido(id_cliente,itens,valor_total):
     produto["valor_unitario"]
 ))
 
+
         conexao.commit()
-        mudar_status_pedido(id_pedido)
+        retornar_pedido(id_pedido)
         return id_pedido
     except Exception:
         conexao.rollback()

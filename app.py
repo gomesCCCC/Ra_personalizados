@@ -3,7 +3,10 @@ from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto
 from flask import Flask,request,render_template,session, redirect,url_for
 import sqlite3
+
 from pathlib import Path
+
+from pagamento import criar_pagamento
 
 app = Flask(__name__)
 app.secret_key ="chave_123"
@@ -257,15 +260,32 @@ def confirmar_pagamento():
             valor_total = valor_total,
             error=error
         )
+    try:
+        resultado = criar_pagamento(pedido_id)
+    except Exception:
+        app.logger.exception(
+            "Falha na comunicação com o Mercado Pago para o pedido %s", pedido_id
+        )
+        return (
+            f"Pedido {pedido_id} registrado, mas não foi possível "
+            "abrir o pagamento. Ele continua pendente.",
+            502,
+        )
+
+    resposta = resultado.get("response", {})
+    if resultado.get("status") != 201 or not resposta.get("init_point"):
+        app.logger.error(
+            "Mercado Pago recusou a preferência do pedido %s: status=%s; resposta=%s",
+            pedido_id, resultado.get("status"), resposta,
+        )
+        return (
+            f"Pedido {pedido_id} registrado, mas não foi possível "
+            "abrir o pagamento. Ele continua pendente.",
+            502,
+        )
+
     session.pop("carrinho", None)
-
-    return f"Pedido {pedido_id} registrado para teste.", 201
-
-
-
-
-
-
+    return redirect(resposta["init_point"])
 
 
 

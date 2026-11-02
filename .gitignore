@@ -3,5 +3,6 @@ personalizado.db-journal
 personalizado.db-wal
 personalizado.db-shm
 
+.env
 .venv/
 __pycache__/
