@@ -1,228 +1,233 @@
+{% macro moeda(valor) -%}
+R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace("_", ".") }}
+{%- endmacro %}
+
+{% macro imagem_produto(imagem) -%}
+    {%- set imagem = imagem|default('', true)|trim -%}
+    {%- if imagem.startswith('http://') or imagem.startswith('https://') or imagem.startswith('/static/') -%}
+        {{- imagem -}}
+    {%- elif imagem.startswith('static/') -%}
+        {{- url_for('static', filename=imagem[7:]) -}}
+    {%- elif imagem -%}
+        {{- url_for('static', filename=imagem) -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro icone(nome) -%}
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    {% if nome == 'carrinho' %}<path d="M5 7h14l1 14H4L5 7zM8 8V6a4 4 0 0 1 8 0v2"/>
+    {% elif nome == 'pessoa' %}<circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/>
+    {% elif nome == 'buscar' %}<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>
+    {% elif nome == 'voltar' %}<path d="M20 12H4m6-6-6 6 6 6"/>
+    {% elif nome == 'coracao' %}<path d="M20.5 5.5a5 5 0 0 0-7 0L12 7l-1.5-1.5a5 5 0 0 0-7 7L12 21l8.5-8.5a5 5 0 0 0 0-7z"/>
+    {% elif nome == 'estrela' %}<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+    {% else %}<path d="M4 12h16m-6-6 6 6-6 6"/>{% endif %}
+</svg>
+{%- endmacro %}
+
+{% set produtos = produtos|default([], true) %}
+{% set itens_carrinho = itens_carrinho|default([], true) %}
+{% set valor_total = valor_total|default(0, true) %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-<link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css"
-    integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T"
-    crossorigin="anonymous"
->
-
-<link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='css/catalogo_colorido.css') }}"
->
-    <title>Ra-Axé</title>
+    <meta name="color-scheme" content="light">
+    <title>{% block titulo %}Catálogo | Personaliza Axé{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/catalogo.css') }}">
+    {% block estilos %}{% endblock %}
 </head>
+<body class="{% block classe_corpo %}catalogo{% endblock %}">
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-<body>
-    <header class="container cabecalho-loja">
-    <a href="/" aria-label="Página inicial">
-        <img
-            src="{{ url_for('static', filename='img/logo_2.jpeg') }}"
-            alt="Personaliza Axé"
-            class="logo-loja"
-            width="104"
-            height="104"
-        >
-    </a>
-
-    <div class="acesso-conta">
-        {% if session.get('login') %}
-            <span class="nome-cliente">Olá, {{ session.get('nome') or session.get('EMAIL', 'Cliente') }}</span>
-            <form action="{{ url_for('logout') }}" method="post">
-    <button class="conta-link" type="submit">Sair</button>
-</form>
-        {% endif %}
-    </div>
-</header>
-
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="/">Início</a>
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-toggle="collapse"
-            data-target="#navbarNavAltMarkup"
-            aria-controls="navbarNavAltMarkup"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse{% if abrir_login|default(false) %} show{% endif %}" id="navbarNavAltMarkup">
-            <div class="navbar-nav">
-                <a class="nav-item nav-link active" href="/">
-                    Catálogo
-                    <span class="sr-only">(atual)</span>
-                </a>
-
-                <div class="nav-item dropdown carrinho-menu">
-    <button
-        class="btn btn-link nav-link dropdown-toggle"
-        type="button"
-        id="botao-carrinho"
-        data-toggle="dropdown"
-        aria-haspopup="true"
-        aria-expanded="false"
-    >
-        Carrinho ({{ itens_carrinho|length }})
-    </button>
-
-    <div
-        class="dropdown-menu p-3"
-        aria-labelledby="botao-carrinho"
-    >
-        <p class="mb-3">
-    Total: R$ {{ "%.2f"|format(valor_total) }}
-</p>
-        {% for item in itens_carrinho %}
-            <div class="mb-3">
-                <strong>{{ item.nome }}</strong>
-                <p class="mb-0">
-                    Quantidade: {{ item.quantidade }}
-                </p>
-             <form
-    action="{{ url_for('retirar_carrinho', ID=item.ID) }}"
-    method="post"
->
-                 <p>
-    Subtotal: R$ {{ "%.2f"|format(item.subtotal) }}
-</p>
-    <button
-        type="submit"
-        class="btn btn-sm btn-outline-danger"
-    >
-        Remover
-    </button>
-</form>
-                        </div>
-        {% else %}
-            <p class="mb-0">Seu carrinho está vazio.</p>
-        {% endfor %}
-
-        {% if itens_carrinho %}
-            <a
-                href="{{ url_for('confirmar_pagamento') }}"
-                class="btn btn-warning btn-block mt-3"
-            >
-                Finalizar compra
+    <header class="cabecalho-loja">
+        <div class="container cabecalho-conteudo">
+            <a class="marca-loja" href="{{ url_for('index') }}" aria-label="Personaliza Axé — início">
+                <img class="logo-loja" src="{{ url_for('static', filename='img/logo_2.jpeg') }}" alt="" width="48" height="48">
+                <span class="marca-texto">PERSONALIZA AXÉ<small>FEITO PARA EXPRESSAR VOCÊ</small></span>
             </a>
-        {% endif %}
-    </div>
-</div>
 
+            <nav class="navegacao-loja" aria-label="Principal">
+                <a href="{{ url_for('index') }}" class="nav-link{% if request.endpoint == 'index' %} atual{% endif %}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Catálogo</a>
                 {% if not session.get('login') %}
-            <details class="login-menu nav-item" {% if abrir_login|default(false) %}open{% endif %}>
-                <summary class="nav-link">Entrar</summary>
-                <div class="login-caixa">
-                    <h2>Entrar na conta</h2>
-                    {% if erro_login|default('') %}
-                        <p class="conta-erro" role="alert">{{ erro_login }}</p>
-                    {% endif %}
-                    <form action="{{ url_for('login') }}" method="post">
-                        <label for="login-email">E-mail</label>
-                        <input id="login-email" name="email" type="email" autocomplete="username" required>
-                        <label for="login-senha">Senha</label>
-                        <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
-                        <button class="conta-botao" type="submit">Entrar</button>
-                    </form>
-                    <a class="criar-conta-link" href="{{ url_for('cadastrar') }}">Não tenho conta. Criar cadastro</a>
-                </div>
-            </details>
+                    <a href="{{ url_for('pagina_cadastro') }}" class="nav-link{% if request.endpoint in ['pagina_cadastro', 'cadastrar'] %} atual{% endif %}"{% if request.endpoint in ['pagina_cadastro', 'cadastrar'] %} aria-current="page"{% endif %}>Criar conta</a>
+                {% endif %}
+            </nav>
+
+            <div class="ferramentas-loja">
+                {% if session.get('login') %}
+                    <div class="acesso-conta">
+                        <span class="nome-cliente" title="{{ session.get('nome') or session.get('EMAIL', 'Cliente') }}">Olá, {{ session.get('nome') or session.get('EMAIL', 'Cliente') }}</span>
+                        <form action="{{ url_for('logout') }}" method="post">
+                            {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                            <button class="conta-link" type="submit">Sair</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <details class="menu-flutuante login-menu" id="login-menu" {% if abrir_login|default(false) %}open{% endif %}>
+                        <summary class="ferramenta-botao" aria-label="Entrar na conta">{{ icone('pessoa') }}<span class="ferramenta-texto">Entrar</span></summary>
+                        <div class="login-caixa painel-flutuante">
+                            <p class="sobretitulo">CHEGUE MAIS</p>
+                            <h2>Que bom ter você aqui.</h2>
+                            <p class="texto-suave">Entre para continuar suas escolhas.</p>
+                            {% if erro_login|default('') %}<p class="conta-erro" role="alert">{{ erro_login }}</p>{% endif %}
+                            <form action="{{ url_for('login') }}" method="post" class="login-form">
+                                {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                                <div class="campo">
+                                    <label for="login-email">E-mail</label>
+                                    <input id="login-email" name="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required>
+                                </div>
+                                <div class="campo">
+                                    <label for="login-senha">Senha</label>
+                                    <input id="login-senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+                                </div>
+                                <button class="botao botao-largo" type="submit">Entrar {{ icone('seta') }}</button>
+                            </form>
+                            <p class="login-cadastro">Ainda não tem conta? <a class="link-sublinhado" href="{{ url_for('pagina_cadastro') }}">Criar cadastro</a></p>
+                        </div>
+                    </details>
                 {% endif %}
 
-                {% if not session.get('login') %}
-    <a class="nav-item nav-link" href="{{ url_for('pagina_cadastro') }}">
-        Criar conta
-    </a>
-{% endif %}
+                <details class="menu-flutuante carrinho-menu" id="carrinho-menu">
+                    <summary class="ferramenta-botao" id="botao-carrinho" aria-label="Abrir carrinho, {{ itens_carrinho|length }} produtos">
+                        {{ icone('carrinho') }}<span class="ferramenta-texto">Carrinho</span><span class="contador-carrinho">{{ itens_carrinho|length }}</span>
+                    </summary>
+                    <div class="carrinho-caixa painel-flutuante">
+                        <div class="painel-titulo"><h2>Seu carrinho.</h2><span class="etiqueta">Suas escolhas</span></div>
+                        <div class="carrinho-itens">
+                            {% for item in itens_carrinho %}
+                                <article class="carrinho-item">
+                                    <h3><a href="{{ url_for('apresentar_produto', ID=item.ID) }}">{{ item.nome }}</a></h3>
+                                    <div class="carrinho-linha"><span>{{ item.quantidade }} {{ 'unidade' if item.quantidade == 1 else 'unidades' }}</span><strong>{{ moeda(item.subtotal) }}</strong></div>
+                                    <form action="{{ url_for('retirar_carrinho', ID=item.ID) }}" method="post">
+                                        {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                                        <button type="submit" class="botao-remover" aria-label="Remover {{ item.nome }} do carrinho">Remover</button>
+                                    </form>
+                                </article>
+                            {% else %}
+                                <div class="carrinho-vazio">{{ icone('carrinho') }}<p>Seu carrinho está esperando suas escolhas.</p><a href="{{ url_for('index') }}" class="link-sublinhado">Explorar o catálogo</a></div>
+                            {% endfor %}
+                        </div>
+                        {% if itens_carrinho %}
+                            <div class="carrinho-total"><span>Total dos produtos</span><strong>{{ moeda(valor_total) }}</strong></div>
+                            <a href="{{ url_for('confirmar_pagamento') }}" class="botao botao-largo">Revisar meu pedido {{ icone('seta') }}</a>
+                        {% endif %}
+                    </div>
+                </details>
             </div>
         </div>
-    </nav>
+    </header>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+            <div class="container avisos-loja">
+                {% for categoria, mensagem in mensagens %}
+                    <p class="aviso-loja{% if categoria in ['error', 'erro', 'danger'] %} aviso-erro{% endif %}" role="alert">{{ mensagem }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
 
     {% block conteudo %}
-    <main class="container py-4">
-        <h2 class="h3 mb-4">Nossos produtos</h2>
-
-        <div class="row">
-            {% for produto in produtos %}
-                <div class="col-12 col-md-6 col-lg-4 mb-4">
-                    <article class="card h-100">
-
-                        {% set imagem = produto.imagem|default('', true)|trim %}
-
-                        {% if imagem %}
-                            {% if imagem.startswith('http://') or imagem.startswith('https://') %}
-                                {% set endereco = imagem %}
-                            {% elif imagem.startswith('/static/') %}
-                                {% set endereco = imagem %}
-                            {% elif imagem.startswith('static/') %}
-                                {% set endereco = url_for('static', filename=imagem[7:]) %}
-                            {% else %}
-                                {% set endereco = url_for('static', filename=imagem) %}
-                            {% endif %}
-                               <a href="/produto/{{ produto.id }}">
-                                    <img
-                                       src="{{ endereco }}"
-                                       class="card-img-top"
-                                       alt="{{ produto.nome }}"
-                                       loading="lazy"
-                                    >
-                               </a>
-                        {% else %}
-                            <div class="bg-light text-center text-muted p-5">
-                                Produto sem foto
-                            </div>
-                        {% endif %}
-
-                        <div class="card-body d-flex flex-column">
-                        <h3>
-                           <a href="/produto/{{ produto.id }}">
-                              {{ produto.nome }}
-                           </a>
-                        </h3>
-
-                            <p class="card-text">
-                                {{ produto.descricao }}
-                            </p>
-
-                            <p class="font-weight-bold mt-auto mb-0">
-                                R$ {{ "%.2f"|format(produto.preco_centavo)|replace(".", ",") }}
-                            </p>
-                        </div>
-
-                    </article>
-                </div>
+    <main class="container catalogo-conteudo" id="conteudo">
+        <section class="catalogo-hero" aria-labelledby="titulo-loja">
+            <div class="hero-texto">
+                <p class="sobretitulo">FÉ, ARTE E IDENTIDADE</p>
+                <h1 id="titulo-loja">Vista o que<br><em>te conecta.</em></h1>
+                <p>Estampas com presença e significado.<br>Encontre aquela que tem a sua energia.</p>
+                <p class="hero-detalhe">Uma coleção para expressar quem você é.</p>
+            </div>
+            {% if produtos %}
+                {% set destaque = produtos|first %}
+                {% set destaque_id = destaque.ID|default(destaque.id) %}
+                <a class="hero-imagem" href="{{ url_for('apresentar_produto', ID=destaque_id) }}" aria-label="Conhecer {{ destaque.nome }}">
+                    <span class="hero-estrela" aria-hidden="true">✳</span>
+                    {% if destaque.imagem|default('', true)|trim %}
+                        <img src="{{ imagem_produto(destaque.imagem) }}" alt="{{ destaque.nome }}" fetchpriority="high">
+                    {% else %}<span class="hero-simbolo" aria-hidden="true">{{ icone('estrela') }}</span>{% endif %}
+                    <span class="hero-legenda">CADA ESTAMPA, UMA HISTÓRIA<strong>Conheça a coleção ↗</strong></span>
+                </a>
             {% else %}
-                <div class="col-12">
-                    <p>Nenhum produto cadastrado.</p>
-                </div>
-            {% endfor %}
-        </div>
+                <div class="hero-imagem hero-sem-produto" aria-hidden="true"><span class="hero-simbolo">{{ icone('estrela') }}</span><span class="hero-legenda">CADA ESTAMPA, UMA HISTÓRIA<strong>Arte que carrega significado.</strong></span></div>
+            {% endif %}
+        </section>
+
+        <section aria-labelledby="titulo-catalogo">
+            <div class="catalogo-titulo">
+                <h2 id="titulo-catalogo">Nossos produtos <span id="quantidade-produtos" aria-live="polite">{{ produtos|length }} {{ 'modelo' if produtos|length == 1 else 'modelos' }}</span></h2>
+                {% if produtos %}
+                    <label class="busca-catalogo" for="buscar-produto">{{ icone('buscar') }}<input type="search" id="buscar-produto" placeholder="Encontre seu produto" autocomplete="off" aria-label="Buscar produtos"></label>
+                {% endif %}
+            </div>
+            <div class="catalogo-filtros"><span class="etiqueta etiqueta-ativa">Todo o catálogo</span><p>Escolha sua próxima favorita.</p></div>
+            <div class="catalogo-grade" id="catalogo-grade">
+                {% for produto in produtos %}
+                    {% set id_produto = produto.ID|default(produto.id) %}
+                    <article class="card-produto">
+                        <div class="card-etiquetas"><span class="etiqueta">{{ produto.categoria|default('Personalizados', true) }}</span><span class="etiqueta-numero">Nº {{ id_produto }}</span></div>
+                        <a href="{{ url_for('apresentar_produto', ID=id_produto) }}" class="card-imagem" aria-label="Ver {{ produto.nome }}">
+                            {% if produto.imagem|default('', true)|trim %}<img src="{{ imagem_produto(produto.imagem) }}" alt="{{ produto.nome }}" loading="lazy">{% else %}<span class="sem-foto">Imagem indisponível</span>{% endif %}
+                        </a>
+                        <div class="card-conteudo">
+                            <h3><a href="{{ url_for('apresentar_produto', ID=id_produto) }}">{{ produto.nome }}</a></h3>
+                            <p class="card-texto">{{ produto.descricao|default('', true) }}</p>
+                            <div class="card-rodape"><p class="card-preco">{{ moeda(produto.preco_centavo) }}</p><a class="card-ver" href="{{ url_for('apresentar_produto', ID=id_produto) }}" aria-label="Ver detalhes de {{ produto.nome }}">{{ icone('seta') }}</a></div>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="catalogo-vazio"><h2>Novas escolhas estão chegando.</h2><p>Nenhum produto cadastrado no momento.</p></div>
+                {% endfor %}
+            </div>
+            <p id="busca-vazia" class="busca-vazia" hidden>Nenhum produto encontrado. Experimente outra busca.</p>
+        </section>
+        <div class="catalogo-notas"><span>{{ icone('estrela') }} Arte com significado</span><span>{{ icone('carrinho') }} Escolha seus favoritos</span><span>{{ icone('coracao') }} Feito para expressar você</span></div>
     </main>
     {% endblock %}
 
-    <script
-        src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
-        integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
-        crossorigin="anonymous"
-    ></script>
+    <footer class="rodape-loja"><div class="container rodape-conteudo"><div><a class="rodape-marca" href="{{ url_for('index') }}">PERSONALIZA AXÉ</a><p>Estampas que carregam significado.</p></div><a class="rodape-voltar" href="{{ url_for('index') }}">Voltar ao catálogo ↗</a></div></footer>
 
-    <script
-        src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js"
-        integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
-        crossorigin="anonymous"
-    ></script>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js"
-        integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
-        crossorigin="anonymous"
-    ></script>
+    <script>
+    // Apenas interações visuais: os formulários continuam sendo enviados ao Flask.
+    (() => {
+        const menus = [...document.querySelectorAll('.menu-flutuante')];
+        menus.forEach(menu => menu.addEventListener('toggle', () => {
+            if (menu.open) menus.forEach(outro => { if (outro !== menu) outro.open = false; });
+        }));
+        document.addEventListener('click', evento => {
+            const abrirLogin = evento.target.closest('[data-abrir-login]');
+            if (abrirLogin) {
+                const login = document.getElementById('login-menu');
+                if (login) {
+                    login.open = true;
+                    login.querySelector('input:not([type="hidden"])').focus();
+                }
+                return;
+            }
+            menus.forEach(menu => { if (!menu.contains(evento.target)) menu.open = false; });
+        });
+        document.addEventListener('keydown', evento => {
+            if (evento.key === 'Escape') menus.forEach(menu => {
+                if (menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+            });
+        });
+        const busca = document.getElementById('buscar-produto');
+        if (!busca) return;
+        const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const cards = [...document.querySelectorAll('.card-produto')];
+        busca.addEventListener('input', () => {
+            const termo = normalizar(busca.value.trim());
+            let quantidade = 0;
+            cards.forEach(card => {
+                const encontrado = normalizar(card.textContent).includes(termo);
+                card.hidden = !encontrado;
+                if (encontrado) quantidade++;
+            });
+            document.getElementById('quantidade-produtos').textContent = `${quantidade} ${quantidade === 1 ? 'modelo' : 'modelos'}`;
+            document.getElementById('busca-vazia').hidden = quantidade !== 0;
+        });
+    })();
+    </script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

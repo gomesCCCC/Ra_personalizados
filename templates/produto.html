@@ -1,135 +1,52 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/produto.css') }}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ produto.nome }} | Catálogo</title>
-</head>
-<body>
-    {% set estoque = produto.estoque|default(0, true)|int %}
-    {% set disponivel = estoque > 0 and produto.ativo|default(true) %}
-    {% set preco = produto.preco_centavo|float %}
-    {% set preco_formatado = "{:,.2f}".format(preco)|replace(",", "_")|replace(".", ",")|replace("_", ".") %}
+{% extends "base.html" %}
+{% block titulo %}{{ produto.nome }} | Personaliza Axé{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ url_for('static', filename='css/produto.css') }}">{% endblock %}
+{% block classe_corpo %}pagina-detalhe{% endblock %}
 
-    <header class="cabecalho">
-        <a href="/">Catálogo de produtos</a>
-    </header>
-
-    <main class="pagina-produto">
-        <nav class="navegacao-produto" aria-label="Você está aqui">
-            <ol>
-                <li><a href="/">Início</a></li>
-                <li aria-current="page">{{ produto.nome }}</li>
-            </ol>
-        </nav>
-
-        <article class="produto" aria-labelledby="nome-produto">
-            <div class="produto-principal">
-                <div class="produto-galeria">
-                    {% set imagem = produto.imagem|default('', true)|trim %}
-                    {% if imagem %}
-                        {% if imagem.startswith('http://') or imagem.startswith('https://') or imagem.startswith('/static/') %}
-                            {% set endereco = imagem %}
-                        {% elif imagem.startswith('static/') %}
-                            {% set endereco = url_for('static', filename=imagem[7:]) %}
-                        {% else %}
-                            {% set endereco = url_for('static', filename=imagem) %}
-                        {% endif %}
-                        <figure>
-                            <img src="{{ endereco }}" alt="{{ produto.nome }}" class="produto-imagem">
-                        </figure>
-                    {% else %}
-                        <p class="produto-sem-imagem">Imagem indisponível.</p>
-                    {% endif %}
-                </div>
-
-                <div class="produto-informacoes">
-                    <h1 id="nome-produto">{{ produto.nome }}</h1>
-
-                    <p class="produto-disponibilidade">
-                        {% if disponivel %}
-                            Disponível em estoque
-                        {% else %}
-                            Indisponível no momento
-                        {% endif %}
-                    </p>
-
-                    <p class="produto-preco">
-                        <span>Preço:</span>
-                        <strong>R$ {{ preco_formatado }}</strong>
-                    </p>
-
-                    <section class="produto-compra" aria-labelledby="titulo-compra">
-                        <h2 id="titulo-compra">Comprar produto</h2>
-                        {% if disponivel %}
-                            <p id="estoque-produto">
-                                {{ estoque }} {{ 'unidade disponível' if estoque == 1 else 'unidades disponíveis' }}
-                            </p>
-
-                            <form
-                               action="{{url_for('adicionar_produto',ID=produto.ID) }}"
-                               method="post"
-                            >
-                                <div class="produto-quantidade">
-                                    <label for="quantidade">Quantidade:</label>
-
-                                    <input
-                                        type="number"
-                                        id="quantidade"
-                                        name="quantidade"
-                                        value="1"
-                                        min="1"
-                                        max="{{estoque}}"
-                                        aria-describedby="estoque-produto"
-                                        required
-                                    >
-                                </div>
-                                    <div class="produto-acoes">
-                            <button
-                              type="button"
-                              class="botao-comprar"
-                              disabled
-                             >
-                             Comprar agora
-                             </button>
-
-                           <button
-                           type="submit"
-                           class="botao-carrinho"
-                           >
-                           Adicionar ao carrinho
-                           </button>
-                        </div>
-                      </form>
-                            </form
-                        {% else %}
-                            <p>Este produto não está disponível para compra agora.</p>
-                            <a href="/">Ver outros produtos</a>
-                        {% endif %}
-                    </section>
-                </div>
+{% block conteudo %}
+{% set estoque = produto.estoque|default(0, true)|int %}
+{% set disponivel = estoque > 0 and produto.ativo|default(true) %}
+<main class="container pagina-produto" id="conteudo">
+    <nav class="caminho" aria-label="Você está aqui"><a href="{{ url_for('index') }}">Catálogo</a><span aria-hidden="true">/</span><span aria-current="page">{{ produto.nome }}</span></nav>
+    <article class="produto" aria-labelledby="nome-produto">
+        <div class="produto-principal">
+            <div class="produto-galeria">
+                <div class="card-etiquetas"><span class="etiqueta">{{ produto.categoria|default('Personalizados', true) }}</span><span class="etiqueta-numero">Nº {{ produto.ID }}</span></div>
+                <figure class="produto-figura">
+                    {% if produto.imagem|default('', true)|trim %}<img src="{{ imagem_produto(produto.imagem) }}" alt="{{ produto.nome }}" class="produto-imagem">{% else %}<span class="produto-sem-imagem">Imagem indisponível</span>{% endif %}
+                </figure>
+                <p class="produto-legenda">Cada estampa, uma história.</p>
             </div>
-
-            <section id="descricao" class="produto-descricao" aria-labelledby="titulo-descricao">
-                <h2 id="titulo-descricao">Descrição do produto</h2>
-                {% if produto.descricao %}
-                    {% for paragrafo in produto.descricao.split('\n') %}
-                        {% if paragrafo|trim %}
-                            <p>{{ paragrafo }}</p>
-                        {% endif %}
-                    {% endfor %}
-                {% else %}
-                    <p>Descrição não informada.</p>
-                {% endif %}
-            </section>
-        </article>
-
-        <p><a href="/">Continuar comprando</a></p>
-    </main>
-
-    <footer class="rodape">
-        <a href="/">Voltar ao catálogo</a>
-    </footer>
-</body>
-</html>
+            <div class="produto-informacoes">
+                <p class="sobretitulo">PERSONALIZA AXÉ</p>
+                <h1 id="nome-produto">{{ produto.nome }}</h1>
+                <p class="produto-disponibilidade{% if not disponivel %} indisponivel{% endif %}">{% if disponivel %}Disponível em estoque{% else %}Indisponível no momento{% endif %}</p>
+                <p class="produto-preco"><span>Preço do produto</span><strong>{{ moeda(produto.preco_centavo) }}</strong></p>
+                <section class="produto-compra" aria-labelledby="titulo-compra">
+                    <h2 id="titulo-compra">Escolha a quantidade</h2>
+                    {% if disponivel %}
+                        <p id="estoque-produto">{{ estoque }} {{ 'unidade disponível' if estoque == 1 else 'unidades disponíveis' }}</p>
+                        <form action="{{ url_for('adicionar_produto', ID=produto.ID) }}" method="post">
+                            {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                            <div class="produto-acoes">
+                                <div class="produto-quantidade"><label for="quantidade">Quantidade</label><input type="number" id="quantidade" name="quantidade" value="1" min="1" max="{{ estoque }}" aria-describedby="estoque-produto" required></div>
+                                <button type="submit" class="botao botao-carrinho">Adicionar ao carrinho {{ icone('carrinho') }}</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p>Este produto não está disponível para compra agora.</p>
+                        <a class="botao botao-secundario" href="{{ url_for('index') }}">Ver outros produtos {{ icone('seta') }}</a>
+                    {% endif %}
+                </section>
+                <section id="descricao" class="produto-descricao" aria-labelledby="titulo-descricao">
+                    <h2 id="titulo-descricao">Sobre este produto</h2>
+                    {% if produto.descricao %}
+                        {% for paragrafo in produto.descricao.split('\n') %}{% if paragrafo|trim %}<p>{{ paragrafo }}</p>{% endif %}{% endfor %}
+                    {% else %}<p>Descrição não informada.</p>{% endif %}
+                </section>
+                <a class="link-voltar" href="{{ url_for('index') }}">{{ icone('voltar') }} Continuar explorando</a>
+            </div>
+        </div>
+    </article>
+</main>
+{% endblock %}

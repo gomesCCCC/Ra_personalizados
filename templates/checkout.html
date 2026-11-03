@@ -1,167 +1,68 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark">
-    <title>Revisar pedido | Personaliza Axé</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
-</head>
-<body class="checkout">
-    {% macro moeda(valor) -%}
-        R$ {{ "{:,.2f}".format(valor)|replace(",", "_")|replace(".", ",")|replace("_", ".") }}
-    {%- endmacro %}
-    {% set itens = itens|default([]) %}
-    {% set valor_total = valor_total|default(0) %}
-    {% set dados = dados|default({}) %}
+{% extends "base.html" %}
+{% block titulo %}Revisar pedido | Personaliza Axé{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">{% endblock %}
+{% block classe_corpo %}checkout{% endblock %}
 
-    <a class="checkout-pular" href="#conteudo">Pular para o conteúdo</a>
+{% block conteudo %}
+{% set itens = itens|default([], true) %}
+{% set dados = dados|default({}, true) %}
+<main class="container checkout-conteudo" id="conteudo">
+    <nav class="checkout-etapas" aria-label="Etapas da compra">
+        <ol>
+            <li class="checkout-etapa-concluida"><span class="checkout-etapa-numero" aria-hidden="true">✓</span> Carrinho</li>
+            <li class="checkout-etapa-atual" aria-current="step"><span class="checkout-etapa-numero" aria-hidden="true">02</span> Revisão do pedido</li>
+            <li><span class="checkout-etapa-numero" aria-hidden="true">03</span> Pagamento</li>
+        </ol>
+    </nav>
+    <div class="checkout-introducao"><p class="sobretitulo">QUASE LÁ</p><h1>Uma última olhada<span>.</span></h1><p>Confira suas escolhas e os dados para o seu pedido.</p></div>
 
-    <header class="checkout-cabecalho">
-        <div class="checkout-container checkout-cabecalho-conteudo">
-            <a class="checkout-marca" href="{{ url_for('index') }}" aria-label="Personaliza Axé — início">
-                <img class="checkout-logo" src="{{ url_for('static', filename='img/logo_2.jpeg') }}" alt="" width="58" height="58">
-                <span class="checkout-marca-texto">PERSONALIZA AXÉ<small>Seu pedido, do seu jeito.</small></span>
-            </a>
-            <a class="checkout-voltar" href="{{ url_for('index') }}">
-                <span aria-hidden="true">←</span> Continuar comprando
-            </a>
-        </div>
-    </header>
+    {% if error|default('') %}<p class="conta-erro checkout-erro" role="alert">{{ error }}</p>{% endif %}
 
-    <main id="conteudo" class="checkout-container checkout-conteudo">
-        <nav class="checkout-etapas" aria-label="Etapas da compra">
-            <ol>
-                <li class="checkout-etapa-concluida"><span class="checkout-etapa-numero" aria-hidden="true">✓</span> Carrinho <span class="checkout-sr-only">concluído</span></li>
-                <li class="checkout-etapa-atual" aria-current="step"><span class="checkout-etapa-numero" aria-hidden="true">02</span> Revisão do pedido</li>
-                <li><span class="checkout-etapa-numero" aria-hidden="true">03</span> Pagamento</li>
-            </ol>
-        </nav>
+    {% if itens %}
+    <div class="checkout-grade">
+        <div class="checkout-coluna-principal">
+            <section class="painel checkout-painel" aria-labelledby="titulo-itens">
+                <div class="checkout-titulo-secao"><h2 id="titulo-itens">Suas escolhas</h2><span class="etiqueta">{{ itens|length }} {{ 'produto' if itens|length == 1 else 'produtos' }}</span></div>
+                <ul class="checkout-itens">
+                    {% for item in itens %}
+                    <li class="checkout-item">
+                        <span class="checkout-item-numero" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                        <div class="checkout-item-descricao"><h3><a href="{{ url_for('apresentar_produto', ID=item.ID) }}">{{ item.nome }}</a></h3><p>{{ item.quantidade }} {{ 'unidade' if item.quantidade == 1 else 'unidades' }}</p></div>
+                        <div class="checkout-item-preco"><span>Subtotal</span><strong>{{ moeda(item.subtotal) }}</strong></div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="checkout-ajuda-itens">Quer mudar alguma escolha? <a class="link-sublinhado" href="{{ url_for('index') }}">Volte ao catálogo e abra seu carrinho.</a></p>
+            </section>
 
-        <div class="checkout-introducao">
-            <p class="checkout-sobretitulo">QUASE LÁ</p>
-            <h1>Seu pedido merece<br>uma última olhada<span>.</span></h1>
-            <p>Confira suas escolhas e preencha seus dados para a próxima etapa.</p>
-        </div>
-
-        {% if itens %}
-        <div class="checkout-grade">
-            <div class="checkout-coluna-principal">
-                <section class="checkout-painel" aria-labelledby="titulo-itens">
-                    <div class="checkout-titulo-secao">
-                        <div>
-                            <p class="checkout-sobretitulo">SUAS ESCOLHAS</p>
-                            <h2 id="titulo-itens">Itens do pedido</h2>
-                        </div>
-                        <span class="checkout-etiqueta">{{ itens|length }} {{ 'produto' if itens|length == 1 else 'produtos' }}</span>
+            <section class="painel checkout-painel" aria-labelledby="titulo-dados">
+                <h2 id="titulo-dados">Seus dados</h2><p class="painel-subtitulo">Campos com * são obrigatórios.</p>
+                <form id="form-checkout" class="checkout-formulario" action="{{ url_for('confirmar_pagamento') }}" method="post">
+                    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                    <div class="campo"><label for="nome">Nome completo *</label><input id="nome" name="nome" type="text" autocomplete="name" placeholder="Como podemos chamar você?" value="{{ dados.get('nome', '') }}" maxlength="120" required></div>
+                    <div class="checkout-campos-duplos">
+                        <div class="campo"><label for="telefone">WhatsApp *</label><input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(48) 99999-9999" value="{{ dados.get('telefone', '') }}" maxlength="25" aria-describedby="ajuda-telefone" required><small id="ajuda-telefone">Informe o número com DDD.</small></div>
+                        <div class="campo"><label for="email">E-mail <span class="checkout-opcional">opcional</span></label><input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" value="{{ dados.get('email', '') }}" maxlength="254"></div>
                     </div>
+                    <div class="campo"><label for="observacoes">Observações <span class="checkout-opcional">opcional</span></label><textarea id="observacoes" name="observacoes" rows="4" maxlength="1000" placeholder="Algum detalhe sobre seu pedido?" aria-describedby="ajuda-observacoes">{{ dados.get('observacoes', '') }}</textarea><small id="ajuda-observacoes">Não informe dados de cartão neste campo.</small></div>
+                </form>
+            </section>
+        </div>
 
-                    <ul class="checkout-itens">
-                        {% for item in itens %}
-                        <li class="checkout-item">
-                            <span class="checkout-item-numero" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
-                            <div class="checkout-item-descricao">
-                                <h3><a href="{{ url_for('apresentar_produto', ID=item.ID) }}">{{ item.nome }}</a></h3>
-                                <p>{{ item.quantidade }} {{ 'unidade' if item.quantidade == 1 else 'unidades' }}</p>
-                            </div>
-                            <div class="checkout-item-preco">
-                                <span>Subtotal</span>
-                                <strong>{{ moeda(item.subtotal) }}</strong>
-                            </div>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    <p class="checkout-ajuda-itens">Quer mudar alguma escolha? <a href="{{ url_for('index') }}">Volte ao catálogo e abra seu carrinho.</a></p>
-                </section>
-
-                <section class="checkout-painel" aria-labelledby="titulo-dados">
-                    <div class="checkout-titulo-secao">
-                        <div>
-                            <p class="checkout-sobretitulo">VAMOS NOS CONHECER</p>
-                            <h2 id="titulo-dados">Seus dados</h2>
-                        </div>
-                        <span class="checkout-obrigatorios">* Campos obrigatórios</span>
-                    </div>
-                    {% if error %}
-    <p class="checkout-erro" role="alert">
-        {{ error }}
-    </p>
-{% endif %}
-                    <form id="form-checkout" class="checkout-formulario" action="{{ url_for('confirmar_pagamento') }}" method="post">
-                        {# Compatível com Flask-WTF quando a proteção CSRF for configurada. #}
-                        {% if csrf_token is defined %}
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        {% endif %}
-
-                        <div class="checkout-campo">
-                            <label for="nome">Nome completo <span aria-hidden="true">*</span></label>
-                            <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Como podemos chamar você?" value="{{ dados.get('nome', '') }}" maxlength="120" required>
-                        </div>
-
-                        <div class="checkout-campos-duplos">
-                            <div class="checkout-campo">
-                                <label for="telefone">WhatsApp <span aria-hidden="true">*</span></label>
-                                <input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(48) 99999-9999" value="{{ dados.get('telefone', '') }}" maxlength="25" aria-describedby="ajuda-telefone" required>
-                                <small id="ajuda-telefone">Informe o número com DDD.</small>
-                            </div>
-                            <div class="checkout-campo">
-                                <label for="email">E-mail <span class="checkout-opcional">opcional</span></label>
-                                <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" value="{{ dados.get('email', '') }}" maxlength="254">
-                            </div>
-                        </div>
-
-                        <div class="checkout-campo">
-                            <label for="observacoes">Observações <span class="checkout-opcional">opcional</span></label>
-                            <textarea id="observacoes" name="observacoes" rows="4" maxlength="1000" placeholder="Algum detalhe que você gostaria de nos contar?" aria-describedby="ajuda-observacoes">{{ dados.get('observacoes', '') }}</textarea>
-                            <small id="ajuda-observacoes">Use este espaço para detalhes do pedido. Não informe dados de cartão.</small>
-                        </div>
-                    </form>
-                </section>
+        <aside class="painel checkout-resumo" aria-labelledby="titulo-resumo">
+            <div class="checkout-resumo-acento" aria-hidden="true"></div>
+            <div class="checkout-resumo-conteudo">
+                <p class="sobretitulo">SUAS ESCOLHAS, REUNIDAS</p><h2 id="titulo-resumo">Resumo do pedido</h2>
+                <dl class="checkout-conta"><div><dt>Produtos</dt><dd>{{ itens|length }}</dd></div><div><dt>Unidades</dt><dd>{{ itens|sum(attribute='quantidade') }}</dd></div><div><dt>Subtotal dos itens</dt><dd>{{ moeda(valor_total) }}</dd></div></dl>
+                <div class="checkout-total"><span>Total dos produtos</span><strong>{{ moeda(valor_total) }}</strong><small>Entrega e eventuais custos adicionais não incluídos.</small></div>
+                <button class="botao botao-largo checkout-confirmar" type="submit" form="form-checkout" aria-describedby="aviso-confirmacao">Ir para o pagamento {{ icone('seta') }}</button>
+                <p id="aviso-confirmacao" class="checkout-aviso">Continue para concluir seu pagamento no Mercado Pago.</p>
+                <div class="checkout-nota">{{ icone('coracao') }}<p>Cada detalhe conta.<br>Confira seus itens antes de continuar.</p></div>
             </div>
-
-            <aside class="checkout-resumo" aria-labelledby="titulo-resumo">
-                <div class="checkout-resumo-acento" aria-hidden="true"></div>
-                <div class="checkout-resumo-conteudo">
-                    <p class="checkout-sobretitulo">TUDO EM UM SÓ LUGAR</p>
-                    <h2 id="titulo-resumo">Resumo do pedido</h2>
-
-                    <dl class="checkout-conta">
-                        <div><dt>Produtos</dt><dd>{{ itens|length }}</dd></div>
-                        <div><dt>Unidades</dt><dd>{{ itens|sum(attribute='quantidade') }}</dd></div>
-                        <div><dt>Subtotal dos itens</dt><dd>{{ moeda(valor_total) }}</dd></div>
-                    </dl>
-
-                    <div class="checkout-total">
-                        <span>Total dos produtos</span>
-                        <strong>{{ moeda(valor_total) }}</strong>
-                        <small>Entrega e eventuais custos adicionais ainda não estão incluídos.</small>
-                    </div>
-
-                    <button class="checkout-confirmar" type="submit" form="form-checkout" aria-describedby="aviso-confirmacao">
-                        Confirmar pedido <span aria-hidden="true">→</span>
-                    </button>
-                    <p id="aviso-confirmacao" class="checkout-aviso">A confirmação do pedido e o pagamento estarão disponíveis em breve.</p>
-
-                    <div class="checkout-nota">
-                        <span aria-hidden="true">✦</span>
-                        <p>Cada detalhe conta.<br><strong>Confira seus itens antes de continuar.</strong></p>
-                    </div>
-                </div>
-            </aside>
-        </div>
-        {% else %}
-        <section class="checkout-vazio" aria-labelledby="titulo-vazio">
-            <span aria-hidden="true">✦</span>
-            <h2 id="titulo-vazio">Seu carrinho está esperando suas escolhas.</h2>
-            <p>Adicione um produto para começar seu pedido.</p>
-            <a class="checkout-botao-catalogo" href="{{ url_for('index') }}">Explorar o catálogo <span aria-hidden="true">→</span></a>
-        </section>
-        {% endif %}
-    </main>
-
-    <footer class="checkout-rodape checkout-container">
-        <p>PERSONALIZA AXÉ</p>
-        <a href="{{ url_for('index') }}">Voltar ao catálogo <span aria-hidden="true">↗</span></a>
-    </footer>
-</body>
-</html>
+        </aside>
+    </div>
+    {% else %}
+    <section class="checkout-vazio" aria-labelledby="titulo-vazio">{{ icone('carrinho') }}<h2 id="titulo-vazio">Seu carrinho está esperando suas escolhas.</h2><p>Adicione um produto para começar seu pedido.</p><a class="botao" href="{{ url_for('index') }}">Explorar o catálogo {{ icone('seta') }}</a></section>
+    {% endif %}
+</main>
+{% endblock %}
