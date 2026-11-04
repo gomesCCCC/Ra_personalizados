@@ -117,6 +117,19 @@ def buscar_cliente(ID):
         conexao.close()
 
 ##----CAMPO DOS PRODUTOS----##
+
+def cadastrar_produto(nome,descricao,preco,imagem,status,estoque):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("""INSERT INTO PRODUTO (NOME,DESCRICAO,PRECO_CENTAVO,IMAGEM,STATUS,ESTOQUE)
+        VALUES (?,?,?,?,?,?)""",(nome,descricao,preco,imagem,status,estoque))
+        conexao.commit()
+        return resultado.lastrowid
+    finally:
+        conexao.close()
+
+
 def mostrar_produto():
     conexao = sqlite3.connect("personalizado.db")
     try:
@@ -126,6 +139,18 @@ def mostrar_produto():
         return produto
     finally:
         conexao.close()
+
+def barra_pesquisa_produto(pesquisa):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        termo = f"%{pesquisa.strip()}%"
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("SELECT * FROM PRODUTO WHERE NOME LIKE ? OR DESCRICAO LIKE ?",(termo,termo))
+        busca = resultado.fetchall()
+        return busca
+    finally:
+        conexao.close()
+
 
 def buscar_produto(ID):
    conexao = sqlite3.connect("personalizado.db")
@@ -137,6 +162,17 @@ def buscar_produto(ID):
        return produto
    finally:
        conexao.close()
+
+
+def deletar_produto_banco(ID):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("DELETE FROM PRODUTO WHERE ID = ?",(ID,))
+        conexao.commit()
+        return "produto deletado."
+    finally:
+        conexao.close()
 
 def reduzir_produto(conexao,quantia,ID):
     try:
@@ -159,7 +195,23 @@ def reduzir_produto(conexao,quantia,ID):
         print("erro:",error)
         raise
 
+def alterar_status_produto_banco(ID,nome,descricao,precon_centavo,imagem,quantidade):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("UPDATE PRODUTO SET ATIVO = ? WHERE ID = ?",("Inativo",ID))
+        conexao.commit()
+        return "status alterado"
+    finally:
+        conexao.close()
 
-
-
+def modificar_produto_produto_banco(nome,descricao,preco_centavo,imagem,quantidade):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("UPDATE PRODUTO SET NOME = ?, DESCRICAO = ?, PRECO_CENTAVO = ?,IMAGEM = ?, ESTOQUE = ? WHERE ID = ?",(nome,descricao,preco_centavo,imagem,quantidade))
+        conexao.commit()
+        return "produto editado"
+    finally:
+        conexao.close()
 

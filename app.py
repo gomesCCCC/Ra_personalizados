@@ -1,7 +1,8 @@
-from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente
+from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente, alterar_status_produto_banco
 from werkzeug.security import generate_password_hash,check_password_hash
-from banco import mostrar_produto,buscar_produto
+from banco import mostrar_produto,buscar_produto,cadastrar_produto,barra_pesquisa_produto
 from flask import Flask,request,render_template,session, redirect,url_for
+from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_produto_produto_banco
 import sqlite3
 
 from pathlib import Path
@@ -92,6 +93,28 @@ def logout():
 def apresentar_produto(ID):
     produto = buscar_produto(ID)
     return render_template("produto.html",produto=produto)
+
+@app.route("/del_produto/<int:ID>", methods=["POST"])
+def deletar_produto(ID):
+    produto = buscar_produto(ID)
+
+    if produto is None:
+        return "Produto inexistente", 404
+
+    resultado = deletar_produto_banco(ID)
+
+    return render_template("erp.html", resultado=resultado)
+
+@app.route("/alterar_status/<int:ID>", methods=["POST"])
+def alterar_status_produto(ID):
+    produto = buscar_produto(ID)
+    resultado = alterar_status_produto_banco(ID)
+
+    return render_template("erp.html",resultado=resultado)
+
+
+
+
 
 @app.route("/add_produto/<int:ID>", methods=["POST"])
 def adicionar_produto(ID):
@@ -286,6 +309,89 @@ def confirmar_pagamento():
 
     session.pop("carrinho", None)
     return redirect(resposta["init_point"])
+
+@app.route("/criar_produto", methods =["POST"])
+def criar_produto():
+    if request.method == "POST":
+        nome = str(request.form.get("nome",)).strip()
+
+        if nome == "":
+            return "Nome está vazio"
+
+        descricao = str(request.form.get("descricao",))
+
+        preco = float(request.form.get("preco", ))
+
+        if preco <= 0:
+            return "formato de nome inválido"
+
+        imagem = str(request.form.get("imagem",))
+
+        if imagem == "":
+            return  "produto precisa possuir uma foto de representação"
+
+        estoque = int(request.form.get("estoque"))
+
+        if estoque < 0:
+            return "estoque não deve ser valor negativo"
+
+        id_produto = cadastrar_produto(
+            nome=nome,
+            descricao=descricao,
+            preco=preco,
+            imagem=imagem,
+            status="ativo",
+            estoque=estoque
+        )
+
+        return "produto cadastrado", 201
+
+@app.route("/pesquisa", methods=["GET"])
+def barra_pesquisa():
+    return render_template("search.html")
+
+@app.route("/pesquisa_produto",methods=["POST"])
+def pesquisar_produto():
+    if request.method == "POST":
+        pesquisa = request.form["pesquisa"]
+        resultado = barra_pesquisa_produto(pesquisa)
+
+        return render_template("search.html",pesquisa=pesquisa,resultado=resultado)
+
+@app.route("/editar/<int:ID>", methods=["POST"])
+def modificar_produto(ID):
+    produto = buscar_produto(ID)
+    if produto is None:
+        return "produto inexistente",404
+
+    if request.method == "POST":
+        nome = str(request.form.get("nome", )).strip()
+
+        if nome == "":
+            return "Nome está vazio"
+
+        descricao = str(request.form.get("descricao", ))
+
+        preco = float(request.form.get("preco", ))
+
+        if preco <= 0:
+            return "formato de nome inválido"
+
+        imagem = str(request.form.get("imagem", ))
+
+        if imagem == "":
+            return "produto precisa possuir uma foto de representação"
+
+        estoque = int(request.form.get("estoque"))
+
+        if estoque < 0:
+            return "estoque não deve ser valor negativo"
+
+        modificar_produto(ID,nome,descricao,preco,imagem,estoque)
+
+        return "produto modificado",201
+
+
 
 
 
