@@ -18,6 +18,7 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
     {% if nome == 'carrinho' %}<path d="M5 7h14l1 14H4L5 7zM8 8V6a4 4 0 0 1 8 0v2"/>
     {% elif nome == 'pessoa' %}<circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/>
     {% elif nome == 'buscar' %}<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>
+    {% elif nome == 'painel' %}<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
     {% elif nome == 'voltar' %}<path d="M20 12H4m6-6-6 6 6 6"/>
     {% elif nome == 'coracao' %}<path d="M20.5 5.5a5 5 0 0 0-7 0L12 7l-1.5-1.5a5 5 0 0 0-7 7L12 21l8.5-8.5a5 5 0 0 0 0-7z"/>
     {% elif nome == 'estrela' %}<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
@@ -25,6 +26,8 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
 </svg>
 {%- endmacro %}
 
+{% set eh_admin = eh_admin|default(false) %}
+{% set pesquisa_ativa = pesquisa|default(request.args.get('pesquisa', ''), true)|trim %}
 {% set produtos = produtos|default([], true) %}
 {% set itens_carrinho = itens_carrinho|default([], true) %}
 {% set valor_total = valor_total|default(0, true) %}
@@ -53,12 +56,24 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
                 {% if not session.get('login') %}
                     <a href="{{ url_for('pagina_cadastro') }}" class="nav-link{% if request.endpoint in ['pagina_cadastro', 'cadastrar'] %} atual{% endif %}"{% if request.endpoint in ['pagina_cadastro', 'cadastrar'] %} aria-current="page"{% endif %}>Criar conta</a>
                 {% endif %}
+                {% if session.get('login') and eh_admin %}
+                    <a href="{{ url_for('listar_pedidos') }}" class="nav-link nav-admin{% if request.endpoint == 'listar_pedidos' %} atual{% endif %}"{% if request.endpoint == 'listar_pedidos' %} aria-current="page"{% endif %}>{{ icone('painel') }} Painel administrativo</a>
+                {% endif %}
             </nav>
+
+            <form class="busca-topo" action="{{ url_for('index') }}#titulo-catalogo" method="get" role="search" aria-label="Buscar no catálogo">
+                <label class="somente-leitor" for="buscar-produto">Buscar produtos por nome ou descrição</label>
+                <input type="search" id="buscar-produto" name="pesquisa" value="{{ pesquisa_ativa }}" placeholder="Busque canecas, camisetas..." enterkeyhint="search">
+                <button type="submit" aria-label="Buscar produtos">{{ icone('buscar') }}</button>
+            </form>
 
             <div class="ferramentas-loja">
                 {% if session.get('login') %}
                     <div class="acesso-conta">
-                        <span class="nome-cliente" title="{{ session.get('nome') or session.get('EMAIL', 'Cliente') }}">Olá, {{ session.get('nome') or session.get('EMAIL', 'Cliente') }}</span>
+                        <div class="identidade-conta">
+                            <span class="nome-cliente" title="{{ session.get('nome') or session.get('EMAIL', 'Cliente') }}">Olá, {{ session.get('nome') or session.get('EMAIL', 'Cliente') }}</span>
+                            {% if eh_admin %}<span class="perfil-admin">Administrador</span>{% endif %}
+                        </div>
                         <form action="{{ url_for('logout') }}" method="post">
                             {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
                             <button class="conta-link" type="submit">Sair</button>
@@ -156,11 +171,16 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
         <section aria-labelledby="titulo-catalogo">
             <div class="catalogo-titulo">
                 <h2 id="titulo-catalogo">Nossos produtos <span id="quantidade-produtos" aria-live="polite">{{ produtos|length }} {{ 'modelo' if produtos|length == 1 else 'modelos' }}</span></h2>
-                {% if produtos %}
-                    <label class="busca-catalogo" for="buscar-produto">{{ icone('buscar') }}<input type="search" id="buscar-produto" placeholder="Encontre seu produto" autocomplete="off" aria-label="Buscar produtos"></label>
+
+            </div>
+            <div class="catalogo-filtros">
+                {% if pesquisa_ativa %}
+                    <p class="resultado-pesquisa">Resultados para <strong>“{{ pesquisa_ativa }}”</strong></p>
+                    <a class="limpar-busca link-sublinhado" href="{{ url_for('index') }}#titulo-catalogo">Ver todo o catálogo</a>
+                {% else %}
+                    <span class="etiqueta etiqueta-ativa">Todo o catálogo</span><p>Escolha sua próxima favorita.</p>
                 {% endif %}
             </div>
-            <div class="catalogo-filtros"><span class="etiqueta etiqueta-ativa">Todo o catálogo</span><p>Escolha sua próxima favorita.</p></div>
             <div class="catalogo-grade" id="catalogo-grade">
                 {% for produto in produtos %}
                     {% set id_produto = produto.ID|default(produto.id) %}
@@ -176,10 +196,17 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
                         </div>
                     </article>
                 {% else %}
-                    <div class="catalogo-vazio"><h2>Novas escolhas estão chegando.</h2><p>Nenhum produto cadastrado no momento.</p></div>
+                    <div class="catalogo-vazio">
+                        {% if pesquisa_ativa %}
+                            <h2>Nenhum produto encontrado.</h2>
+                            <p>Tente outro nome ou uma palavra da descrição do produto.</p>
+                            <a class="botao botao-secundario" href="{{ url_for('index') }}#titulo-catalogo">Ver todo o catálogo</a>
+                        {% else %}
+                            <h2>Novas escolhas estão chegando.</h2><p>Nenhum produto cadastrado no momento.</p>
+                        {% endif %}
+                    </div>
                 {% endfor %}
             </div>
-            <p id="busca-vazia" class="busca-vazia" hidden>Nenhum produto encontrado. Experimente outra busca.</p>
         </section>
         <div class="catalogo-notas"><span>{{ icone('estrela') }} Arte com significado</span><span>{{ icone('carrinho') }} Escolha seus favoritos</span><span>{{ icone('coracao') }} Feito para expressar você</span></div>
     </main>
@@ -210,21 +237,6 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
             if (evento.key === 'Escape') menus.forEach(menu => {
                 if (menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
             });
-        });
-        const busca = document.getElementById('buscar-produto');
-        if (!busca) return;
-        const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const cards = [...document.querySelectorAll('.card-produto')];
-        busca.addEventListener('input', () => {
-            const termo = normalizar(busca.value.trim());
-            let quantidade = 0;
-            cards.forEach(card => {
-                const encontrado = normalizar(card.textContent).includes(termo);
-                card.hidden = !encontrado;
-                if (encontrado) quantidade++;
-            });
-            document.getElementById('quantidade-produtos').textContent = `${quantidade} ${quantidade === 1 ? 'modelo' : 'modelos'}`;
-            document.getElementById('busca-vazia').hidden = quantidade !== 0;
         });
     })();
     </script>

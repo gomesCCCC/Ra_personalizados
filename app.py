@@ -37,10 +37,26 @@ class Produto:
 
 @app.route("/")
 def index():
-    produto = mostrar_produto()
-    produtos = produto
-    return  render_template("base.html",produtos=produtos)
+    pesquisa = request.args.get("pesquisa", "").strip()
+    produtos = (
+        barra_pesquisa_produto(pesquisa)
+        if pesquisa
+        else mostrar_produto()
+    )
+    return render_template("base.html", produtos=produtos, pesquisa=pesquisa)
 
+
+@app.context_processor
+def fornecer_perfil_admin():
+    id_cliente = session.get("ID")
+    eh_admin = (
+        bool(session.get("login"))
+        and id_cliente is not None
+        and buscar_perfil(id_cliente) == "admin"
+    )
+
+
+    return {"eh_admin": eh_admin}
 @app.route("/cadastrar", methods=["GET"])
 def pagina_cadastro():
     return render_template("cadastro.html")
@@ -411,7 +427,8 @@ def modificar_produto(ID):
 def listar_pedidos():
     exigir_admin()
     pedidos = mostrar_pedido()
-    return render_template("erp.html",pedidos=pedidos)
+    produtos = mostrar_produto()
+    return render_template("erp.html",pedidos=pedidos, produtos=produtos)
 
 
 

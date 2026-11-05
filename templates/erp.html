@@ -1,0 +1,154 @@
+{% macro icone(nome) -%}
+<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+{% if nome == 'produtos' %}<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/>
+{% elif nome == 'pedidos' %}<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>
+{% elif nome == 'buscar' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+{% elif nome == 'mais' %}<path d="M12 5v14M5 12h14"/>
+{% elif nome == 'editar' %}<path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM13 6l5 5"/>
+{% elif nome == 'excluir' %}<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+{% elif nome == 'desativar' %}<path d="M12 2v10M7 5a9 9 0 1 0 10 0"/>
+{% elif nome == 'sair' %}<path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4"/>
+{% elif nome == 'loja' %}<path d="M3 10h18l-2-7H5l-2 7ZM4 10v11h16V10M9 21v-7h6v7M8 3v7M16 3v7"/>
+{% elif nome == 'fechar' %}<path d="m6 6 12 12M6 18 18 6"/>
+{% elif nome == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{% elif nome == 'seta' %}<path d="M5 12h14m-5-5 5 5-5 5"/>
+{% elif nome == 'check' %}<path d="m5 12 4 4L19 6"/>
+{% elif nome == 'alerta' %}<path d="m12 3 10 18H2L12 3ZM12 9v5M12 17h.01"/>
+{% elif nome == 'foto' %}<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>
+{% else %}<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>{% endif %}
+</svg>
+{%- endmacro %}
+{% macro moeda(valor) -%}R$ {{ '{:,.2f}'.format(valor|float)|replace(',', '_')|replace('.', ',')|replace('_', '.') }}{%- endmacro %}
+{% macro imagem(caminho) -%}
+{% set caminho = caminho|default('', true)|trim %}
+{% if caminho.startswith('https://') or caminho.startswith('http://') or caminho.startswith('/static/') %}{{ caminho }}{% elif caminho.startswith('static/') %}{{ url_for('static', filename=caminho[7:]) }}{% elif caminho %}{{ url_for('static', filename=caminho) }}{% endif %}
+{%- endmacro %}
+{% set produtos = produtos|default([], true) %}
+{% set pedidos = pedidos|default([], true) %}
+{% set secao = 'pedidos' if request.args.get('secao') == 'pedidos' else 'produtos' %}
+{% set resumo = namespace(ativos=0, sem_estoque=0, pendentes=0, pagos=0) %}
+{% for produto in produtos %}
+    {% if produto.ATIVO|string|lower|trim in ['ativo', '1', 'true'] %}{% set resumo.ativos = resumo.ativos + 1 %}{% endif %}
+    {% if produto.ESTOQUE|int <= 0 %}{% set resumo.sem_estoque = resumo.sem_estoque + 1 %}{% endif %}
+{% endfor %}
+{% for pedido in pedidos %}
+    {% if pedido.STATUS|string|lower|trim == 'pendente' %}{% set resumo.pendentes = resumo.pendentes + 1 %}{% endif %}
+    {% if pedido.STATUS|string|lower|trim in ['pago', 'approved', 'aprovado'] %}{% set resumo.pagos = resumo.pagos + 1 %}{% endif %}
+{% endfor %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Administração | Personaliza Axé</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/erp.css') }}">
+    <script src="{{ url_for('static', filename='js/erp.js') }}" defer></script>
+</head>
+<body>
+    <a class="pular-conteudo" href="#conteudo-admin">Pular para o conteúdo</a>
+    <div class="erp-layout">
+        <aside class="barra-lateral" aria-label="Painel administrativo" id="menu-admin">
+            <a class="marca" href="{{ url_for('listar_pedidos') }}">
+                <img src="{{ url_for('static', filename='img/logo_2.jpeg') }}" width="42" height="42" alt="" data-logo>
+                <span class="marca-reserva" hidden aria-hidden="true">AXÉ</span>
+                <span>PERSONALIZA AXÉ<small>ADMINISTRAÇÃO</small></span>
+            </a>
+            <p class="menu-titulo">GERENCIAR</p>
+            <nav class="menu-secoes" aria-label="Seções do painel">
+                <a class="menu-link{% if secao == 'produtos' %} selecionado{% endif %}" href="{{ url_for('listar_pedidos', secao='produtos') }}" data-secao="produtos"{% if secao == 'produtos' %} aria-current="page"{% endif %}>{{ icone('produtos') }}<span>Produtos</span><span class="menu-contagem">{{ produtos|length }}</span></a>
+                <a class="menu-link{% if secao == 'pedidos' %} selecionado{% endif %}" href="{{ url_for('listar_pedidos', secao='pedidos') }}" data-secao="pedidos"{% if secao == 'pedidos' %} aria-current="page"{% endif %}>{{ icone('pedidos') }}<span>Pedidos</span><span class="menu-contagem">{{ pedidos|length }}</span></a>
+            </nav>
+            <div class="atalho-loja"><p>UM OLHAR NA VITRINE</p><a href="{{ url_for('index') }}">{{ icone('loja') }} Ver minha loja {{ icone('seta') }}</a></div>
+            <div class="conta-admin">
+                <span class="avatar-admin" aria-hidden="true">{{ (session.get('nome') or session.get('EMAIL') or 'A')[0]|upper }}</span>
+                <div><strong>{{ session.get('nome') or 'Administrador' }}</strong><span title="{{ session.get('EMAIL', '') }}">{{ session.get('EMAIL', '') }}</span></div>
+                <form action="{{ url_for('logout') }}" method="post">
+                    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                    <button type="submit" class="botao-icone" aria-label="Sair da conta" title="Sair da conta">{{ icone('sair') }}</button>
+                </form>
+            </div>
+        </aside>
+        <div class="area-principal">
+            <header class="barra-superior">
+                <button type="button" class="botao-icone abrir-menu" aria-controls="menu-admin" aria-expanded="false" aria-label="Abrir menu" id="alternar-menu">{{ icone('menu') }}</button>
+                <p>Painel administrativo <span aria-hidden="true">/</span> <strong id="secao-atual">{{ 'Pedidos' if secao == 'pedidos' else 'Produtos' }}</strong></p>
+                <span class="selo-acesso"><i aria-hidden="true"></i> Administrador</span>
+            </header>
+            <main id="conteudo-admin" tabindex="-1">
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% for categoria, mensagem in mensagens %}<div class="aviso{% if categoria in ['erro','error','danger'] %} aviso-erro{% endif %}" role="status">{{ icone('alerta' if categoria in ['erro','error','danger'] else 'check') }}<p>{{ mensagem }}</p></div>{% endfor %}
+                {% endwith %}
+                <section data-painel="produtos"{% if secao != 'produtos' %} hidden{% endif %} aria-labelledby="titulo-produtos">
+                    <div class="titulo-secao"><div><p class="sobretitulo">SUA VITRINE, ORGANIZADA</p><h1 id="titulo-produtos">Produtos<span>.</span></h1><p>Cuide do catálogo e mantenha seu estoque em dia.</p></div><button class="botao botao-principal" type="button" data-novo-produto>{{ icone('mais') }} Adicionar produto</button></div>
+                    <div class="resumo-grade">
+                        <article class="resumo"><span class="resumo-icone">{{ icone('produtos') }}</span><div><p>Produtos cadastrados</p><strong>{{ produtos|length }}</strong></div></article>
+                        <article class="resumo"><span class="resumo-icone resumo-verde">{{ icone('check') }}</span><div><p>Produtos ativos</p><strong>{{ resumo.ativos }}</strong></div></article>
+                        <article class="resumo"><span class="resumo-icone resumo-areia">{{ icone('alerta') }}</span><div><p>Sem estoque</p><strong>{{ resumo.sem_estoque }}</strong></div></article>
+                    </div>
+                    <div class="painel-tabela">
+                        <div class="barra-tabela"><div><h2>Seu catálogo</h2><p>Preços, quantidades e disponibilidade em um só lugar.</p></div><div class="filtros"><label class="busca"><span class="somente-leitor">Buscar produto por nome, descrição ou ID</span>{{ icone('buscar') }}<input type="search" id="busca-produtos" placeholder="Buscar produto..." aria-controls="tabela-produtos"></label><label class="filtro"><span class="somente-leitor">Filtrar disponibilidade</span><select id="filtro-produtos"><option value="todos">Todos os produtos</option><option value="ativo">Ativos</option><option value="inativo">Inativos</option><option value="sem-estoque">Sem estoque</option></select></label></div></div>
+                        {% if produtos %}
+                        <div class="tabela-rolagem" role="region" aria-label="Lista de produtos, role para ver todas as colunas" tabindex="0">
+                            <table id="tabela-produtos"><caption class="somente-leitor">Produtos cadastrados e ações de administração</caption><thead><tr><th scope="col">Produto</th><th scope="col">Preço</th><th scope="col">Estoque</th><th scope="col">Situação</th><th scope="col" class="coluna-acoes">Ações</th></tr></thead><tbody>
+                            {% for produto in produtos %}
+                                {% set ativo = produto.ATIVO|string|lower|trim in ['ativo', '1', 'true'] %}
+                                <tr data-produto-linha data-busca="{{ produto.ID }} {{ produto.NOME }} {{ produto.DESCRICAO|default('', true) }}" data-status="{{ 'ativo' if ativo else 'inativo' }}" data-estoque="{{ produto.ESTOQUE }}">
+                                    <td><div class="produto-identidade"><div class="miniatura">{% if produto.IMAGEM|default('', true)|trim %}<img src="{{ imagem(produto.IMAGEM)|trim }}" alt="" loading="lazy" data-imagem-produto>{% endif %}<span{% if produto.IMAGEM|default('', true)|trim %} hidden{% endif %}>{{ icone('foto') }}</span></div><div class="produto-texto"><strong>{{ produto.NOME }}</strong><span>#{{ produto.ID }} <span aria-hidden="true">·</span> {{ produto.DESCRICAO|default('Sem descrição', true) }}</span></div></div></td>
+                                    <td class="valor">{{ moeda(produto.PRECO_CENTAVO) }}</td><td><span class="estoque{% if produto.ESTOQUE|int <= 0 %} estoque-zerado{% endif %}">{{ produto.ESTOQUE }} <small>un.</small></span></td>
+                                    <td><span class="etiqueta {{ 'etiqueta-verde' if ativo else 'etiqueta-neutra' }}"><i aria-hidden="true"></i>{{ 'Ativo' if ativo else 'Inativo' }}</span></td>
+                                    <td><div class="acoes-produto"><button type="button" class="botao-icone" title="Editar {{ produto.NOME }}" aria-label="Editar {{ produto.NOME }}" data-editar data-url="{{ url_for('modificar_produto', ID=produto.ID) }}" data-produto="{{ {'ID':produto.ID, 'nome':produto.NOME, 'descricao':produto.DESCRICAO|default('', true), 'preco':produto.PRECO_CENTAVO, 'imagem':produto.IMAGEM|default('', true), 'estoque':produto.ESTOQUE}|tojson|forceescape }}">{{ icone('editar') }}</button>
+                                    <button type="button" class="botao-icone" title="{{ 'Desativar ' ~ produto.NOME if ativo else 'Produto já inativo' }}" aria-label="{{ 'Desativar ' ~ produto.NOME if ativo else 'Produto já inativo' }}" data-confirmar="desativar" data-url="{{ url_for('alterar_status_produto', ID=produto.ID) }}" data-nome="{{ produto.NOME }}"{% if not ativo %} disabled{% endif %}>{{ icone('desativar') }}</button>
+                                    <button type="button" class="botao-icone acao-excluir" title="Excluir {{ produto.NOME }}" aria-label="Excluir {{ produto.NOME }}" data-confirmar="excluir" data-url="{{ url_for('deletar_produto', ID=produto.ID) }}" data-nome="{{ produto.NOME }}">{{ icone('excluir') }}</button></div></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody></table>
+                        </div>
+                        <div class="vazio" id="produtos-sem-resultado" hidden>{{ icone('buscar') }}<h3>Nenhum produto encontrado.</h3><p>Tente outro termo ou remova o filtro.</p><button type="button" class="botao botao-secundario" data-limpar="produtos">Limpar filtros</button></div>
+                        <div class="rodape-tabela"><span id="contagem-produtos" aria-live="polite">{{ produtos|length }} {{ 'produto' if produtos|length == 1 else 'produtos' }}</span><span class="unidades">Estoque em unidades</span><span class="dica-rolagem">Deslize para ver as ações →</span></div>
+                        {% else %}
+                        <div class="vazio">{{ icone('produtos') }}<h3>Seu catálogo começa aqui.</h3><p>Adicione o primeiro produto para organizar sua loja.</p><button type="button" class="botao botao-principal" data-novo-produto>{{ icone('mais') }} Adicionar produto</button></div>
+                        {% endif %}
+                    </div>
+                    <p class="nota-secao">{{ icone('info') }} Desativar mantém o cadastro do produto. Excluir remove o registro.</p>
+                </section>
+                <section data-painel="pedidos"{% if secao != 'pedidos' %} hidden{% endif %} aria-labelledby="titulo-pedidos">
+                    <div class="titulo-secao"><div><p class="sobretitulo">ACOMPANHE CADA COMPRA</p><h1 id="titulo-pedidos">Pedidos<span>.</span></h1><p>Consulte as compras registradas na sua loja.</p></div><span class="etiqueta etiqueta-neutra">Mais recentes primeiro</span></div>
+                    <div class="resumo-grade"><article class="resumo"><span class="resumo-icone">{{ icone('pedidos') }}</span><div><p>Pedidos registrados</p><strong>{{ pedidos|length }}</strong></div></article><article class="resumo"><span class="resumo-icone resumo-areia">{{ icone('info') }}</span><div><p>Com status pendente</p><strong>{{ resumo.pendentes }}</strong></div></article><article class="resumo"><span class="resumo-icone resumo-verde">{{ icone('check') }}</span><div><p>Com status pago</p><strong>{{ resumo.pagos }}</strong></div></article></div>
+                    <div class="painel-tabela"><div class="barra-tabela"><div><h2>Histórico de pedidos</h2><p>Valores e situações conforme registrados no sistema.</p></div><div class="filtros"><label class="busca"><span class="somente-leitor">Buscar por número do pedido ou ID do cliente</span>{{ icone('buscar') }}<input type="search" id="busca-pedidos" placeholder="Pedido ou ID do cliente..." aria-controls="tabela-pedidos"></label><label class="filtro"><span class="somente-leitor">Filtrar status dos pedidos</span><select id="filtro-pedidos"><option value="todos">Todos os status</option>{% for status in pedidos|map(attribute='STATUS')|unique %}<option value="{{ status|default('sem status', true)|lower|trim }}">{{ status|default('Sem status', true)|capitalize }}</option>{% endfor %}</select></label></div></div>
+                    {% if pedidos %}
+                        <div class="tabela-rolagem" role="region" aria-label="Lista de pedidos, role para ver todas as colunas" tabindex="0"><table id="tabela-pedidos"><caption class="somente-leitor">Pedidos registrados no banco de dados</caption><thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Data</th><th scope="col">Valor</th><th scope="col">Status</th></tr></thead><tbody>
+                        {% for pedido in pedidos %}{% set status = pedido.STATUS|default('sem status', true)|lower|trim %}
+                            <tr data-pedido-linha data-id="{{ pedido.ID }}" data-cliente="{{ pedido.ID_CLIENTE }}" data-status="{{ status }}"><td><strong class="pedido-numero">#{{ pedido.ID }}</strong></td><td><span class="cliente-pedido">Cliente #{{ pedido.ID_CLIENTE }}</span></td><td class="data-pedido">{{ pedido.DATA|default('Não informada', true) }}</td><td class="valor">{{ moeda(pedido.VALOR) }}</td><td><span class="etiqueta {% if status in ['pago','approved','aprovado'] %}etiqueta-verde{% elif status == 'pendente' %}etiqueta-areia{% elif status in ['cancelado','rejeitado','rejected'] %}etiqueta-vermelha{% else %}etiqueta-neutra{% endif %}"><i aria-hidden="true"></i>{{ pedido.STATUS|default('Sem status', true)|capitalize }}</span></td></tr>
+                        {% endfor %}</tbody></table></div>
+                        <div class="vazio" id="pedidos-sem-resultado" hidden>{{ icone('buscar') }}<h3>Nenhum pedido encontrado.</h3><p>Tente outro número ou remova o filtro de status.</p><button type="button" class="botao botao-secundario" data-limpar="pedidos">Limpar filtros</button></div><div class="rodape-tabela"><span id="contagem-pedidos" aria-live="polite">{{ pedidos|length }} {{ 'pedido' if pedidos|length == 1 else 'pedidos' }}</span><span>Histórico da loja</span></div>
+                    {% else %}<div class="vazio">{{ icone('pedidos') }}<h3>Os próximos pedidos aparecem aqui.</h3><p>Nenhum pedido registrado no momento.</p></div>{% endif %}</div>
+                    <p class="nota-secao">{{ icone('info') }} Os status exibidos são os salvos no banco. Pedidos pendentes não representam pagamentos confirmados.</p>
+                </section>
+                <footer class="rodape-admin"><span>PERSONALIZA AXÉ</span><p>Feito para organizar o que você cria.</p></footer>
+            </main>
+        </div>
+    </div>
+    <dialog class="modal modal-produto" id="modal-produto" aria-labelledby="titulo-modal-produto" data-url-criar="{{ url_for('criar_produto') }}" data-static="{{ url_for('static', filename='') }}">
+        <div class="modal-cabecalho"><div><p class="sobretitulo">CATÁLOGO DA LOJA</p><h2 id="titulo-modal-produto">Adicionar produto</h2></div><button type="button" class="botao-icone" data-fechar aria-label="Fechar formulário">{{ icone('fechar') }}</button></div>
+        <form action="{{ url_for('criar_produto') }}" method="post" id="form-produto">
+            {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+            <div class="modal-conteudo"><div class="campo"><label for="produto-nome">Nome do produto <span>*</span></label><input id="produto-nome" name="nome" type="text" required placeholder="Ex.: Caneca de Oxóssi"></div>
+                <div class="campo"><label for="produto-descricao">Descrição</label><textarea id="produto-descricao" name="descricao" rows="3" placeholder="Conte os detalhes do produto, materiais e medidas."></textarea></div>
+                <div class="form-dupla"><div class="campo"><label for="produto-preco">Preço de venda (R$) <span>*</span></label><input id="produto-preco" name="preco" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="40,00"></div><div class="campo"><label for="produto-estoque">Quantidade em estoque <span>*</span></label><input id="produto-estoque" name="estoque" type="number" min="0" step="1" inputmode="numeric" required placeholder="10"><small>Quantidade total disponível.</small></div></div>
+                <div class="campo"><label for="produto-imagem">Caminho ou URL da imagem <span>*</span></label><input id="produto-imagem" name="imagem" type="text" required placeholder="img/caneca.png"><small>Use um arquivo da pasta static ou uma URL completa da imagem.</small></div>
+                <div class="previa-imagem"><div class="previa-quadro"><img id="previa-produto" alt="Prévia da imagem do produto" hidden><span id="previa-placeholder">{{ icone('foto') }}</span></div><div><strong>Prévia da imagem</strong><p id="previa-mensagem" aria-live="polite">A imagem aparece aqui quando o caminho for informado.</p></div></div>
+            </div><div class="modal-rodape"><span class="campos-obrigatorios">* Campos obrigatórios</span><button type="button" class="botao botao-secundario" data-fechar>Cancelar</button><button type="submit" class="botao botao-principal" id="salvar-produto">Adicionar produto</button></div>
+        </form>
+    </dialog>
+    <dialog class="modal modal-confirmacao" id="modal-confirmacao" aria-labelledby="titulo-confirmacao" aria-describedby="texto-confirmacao">
+        <div class="modal-cabecalho"><span class="confirmacao-icone" id="icone-confirmacao">{{ icone('alerta') }}</span><button type="button" class="botao-icone" data-fechar aria-label="Fechar confirmação">{{ icone('fechar') }}</button></div>
+        <div class="confirmacao-conteudo"><h2 id="titulo-confirmacao">Confirmar ação</h2><p id="texto-confirmacao"></p></div>
+        <form method="post" id="form-confirmacao">
+            {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+            <div class="modal-rodape"><button type="button" class="botao botao-secundario" data-fechar autofocus>Cancelar</button><button type="submit" class="botao botao-perigo" id="confirmar-acao">Confirmar</button></div>
+        </form>
+    </dialog>
+    <noscript><p class="aviso-sem-js">Ative o JavaScript para usar os formulários de produtos e os filtros. As seções continuam acessíveis pelo menu.</p></noscript>
+</body>
+</html>
