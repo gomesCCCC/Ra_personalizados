@@ -1,9 +1,9 @@
 from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente, alterar_status_produto_banco
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto,cadastrar_produto,barra_pesquisa_produto
-from flask import Flask,request,render_template,session, redirect,url_for,abort
+from flask import Flask,request,render_template,session, redirect,url_for,abort,flash
 from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_produto_banco
-from banco import buscar_perfil,mostrar_pedido
+from banco import buscar_perfil,mostrar_pedido,mostrar_catalogo,reativar_produto
 import sqlite3
 
 from pathlib import Path
@@ -41,7 +41,7 @@ def index():
     produtos = (
         barra_pesquisa_produto(pesquisa)
         if pesquisa
-        else mostrar_produto()
+        else mostrar_catalogo()
     )
     return render_template("base.html", produtos=produtos, pesquisa=pesquisa)
 
@@ -131,7 +131,11 @@ def deletar_produto(ID):
 
     resultado = deletar_produto_banco(ID)
 
-    return render_template("erp.html", resultado=resultado)
+    flash("produto deletado","sucesso")
+    return redirect(
+        url_for("listar_pedidos", secao="produtos"),
+        code=303
+    )
 
 @app.route("/alterar_status/<int:ID>", methods=["POST"])
 def alterar_status_produto(ID):
@@ -139,7 +143,23 @@ def alterar_status_produto(ID):
     produto = buscar_produto(ID)
     resultado = alterar_status_produto_banco(ID)
 
-    return render_template("erp.html",resultado=resultado)
+    flash("Produto desativado.", "sucesso")
+    return redirect(
+        url_for("listar_pedidos", secao="produtos"),
+        code=303
+    )
+
+@app.route("/reativar/<int:ID>", methods=["POST"])
+def reativar(ID):
+    exigir_admin()
+    produto = buscar_produto(ID)
+    resultado = reativar_produto(ID)
+    flash("Produto reativado","sucesso")
+    return redirect(
+        url_for("listar_pedidos", secao="produtos"),
+        code=303
+    )
+
 
 
 
@@ -374,7 +394,11 @@ def criar_produto():
             estoque=estoque
         )
 
-        return "produto cadastrado", 201
+        flash("produto cadastrado!","sucesso")
+        return redirect(
+            url_for("listar_pedidos", secao="produtos"),
+            code=303
+        )
 
 @app.route("/pesquisa", methods=["GET"])
 def barra_pesquisa():
@@ -420,7 +444,11 @@ def modificar_produto(ID):
 
         modificar_produto_banco(ID, nome, descricao, preco, imagem, estoque)
 
-        return "produto modificado",201
+        flash("Produto atualizado com sucesso.", "sucesso")
+        return redirect(
+            url_for("listar_pedidos", secao="produtos"),
+            code=303
+        )
 
 
 @app.route("/listar_pedido")

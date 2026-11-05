@@ -1,4 +1,3 @@
-/* Alternância de seções e formulários. As gravações continuam nas rotas Flask. */
 (() => {
     'use strict';
     const menu = document.getElementById('menu-admin');
@@ -146,18 +145,30 @@
 
     const modalConfirmacao = document.getElementById('modal-confirmacao');
     const formConfirmacao = document.getElementById('form-confirmacao');
-    document.querySelectorAll('[data-confirmar]').forEach(botao => botao.addEventListener('click', () => {
+    document.querySelectorAll('[data-confirmar]').forEach(botao => {
+    botao.addEventListener('click', () => {
         const excluir = botao.dataset.confirmar === 'excluir';
-        document.getElementById('titulo-confirmacao').textContent = excluir ? 'Excluir produto?' : 'Desativar produto?';
+        const reativar = botao.dataset.confirmar === 'reativar';
+        const acao = excluir ? 'Excluir' : reativar ? 'Reativar' : 'Desativar';
+
+        document.getElementById('titulo-confirmacao').textContent =
+            `${acao} produto?`;
+
         document.getElementById('texto-confirmacao').textContent = excluir
-            ? `“${botao.dataset.nome}” será removido do cadastro. Para manter o registro, cancele e use Desativar.`
-            : `“${botao.dataset.nome}” será marcado como inativo. Os dados e o estoque serão mantidos.`;
+            ? `“${botao.dataset.nome}” será removido do cadastro.`
+            : `“${botao.dataset.nome}” será marcado como ${
+                reativar ? 'ativo' : 'inativo'
+            }. Os dados e o estoque serão mantidos.`;
+
         const confirmar = document.getElementById('confirmar-acao');
-        confirmar.textContent = excluir ? 'Excluir produto' : 'Desativar produto';
-        confirmar.className = 'botao ' + (excluir ? 'botao-perigo' : 'botao-principal');
+        confirmar.textContent = `${acao} produto`;
+        confirmar.className =
+            'botao ' + (excluir ? 'botao-perigo' : 'botao-principal');
+
         formConfirmacao.action = botao.dataset.url;
         modalConfirmacao.showModal();
-    }));
+    });
+});
     document.querySelectorAll('[data-fechar]').forEach(botao => botao.addEventListener('click', () => botao.closest('dialog').close()));
     document.querySelectorAll('dialog').forEach(dialogo => dialogo.addEventListener('click', evento => {
         if (evento.target !== dialogo) return;

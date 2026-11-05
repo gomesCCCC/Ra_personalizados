@@ -84,7 +84,6 @@ def mudar_status_pedido(id_pedido):
         conexao.close()
 
 
-
 ##----CAMPO DOS CLIENTES----##
 def cadastrar_cliente(nome,senha,email,rua,cep,bairro,numero,telefone):
     conexao = sqlite3.connect("personalizado.db")
@@ -150,6 +149,16 @@ def cadastrar_produto(nome,descricao,preco,imagem,status,estoque):
         conexao.close()
 
 
+def mostrar_catalogo():
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("SELECT * FROM PRODUTO WHERE ATIVO = ?",("ativo",))
+        produto = resultado.fetchall()
+        return produto
+    finally:
+        conexao.close()
+
 def mostrar_produto():
     conexao = sqlite3.connect("personalizado.db")
     try:
@@ -165,9 +174,16 @@ def barra_pesquisa_produto(pesquisa):
     try:
         termo = f"%{pesquisa.strip()}%"
         conexao.row_factory = sqlite3.Row
-        resultado = conexao.execute("SELECT * FROM PRODUTO WHERE NOME LIKE ? OR DESCRICAO LIKE ?",(termo,termo))
-        busca = resultado.fetchall()
-        return busca
+        termo = f"%{pesquisa.strip()}%"
+
+        resultado = conexao.execute(
+            """SELECT * FROM PRODUTO
+               WHERE ATIVO = ?
+               AND (NOME LIKE ? OR DESCRICAO LIKE ?)""",
+            ("ativo", termo, termo)
+        )
+        produtos = resultado.fetchall()
+        return produtos
     finally:
         conexao.close()
 
@@ -176,7 +192,7 @@ def buscar_produto(ID):
    conexao = sqlite3.connect("personalizado.db")
    try:
        conexao.row_factory = sqlite3.Row
-       resultado = conexao.execute("SELECT * FROM PRODUTO WHERE ID = ?", (ID,))
+       resultado = conexao.execute("SELECT * FROM PRODUTO WHERE ID = ? AND ATIVO = ?", (ID,"ativo"))
        produto = resultado.fetchone()
 
        return produto
@@ -241,3 +257,12 @@ def modificar_produto_banco(ID, nome, descricao, preco_centavo, imagem, quantida
     finally:
         conexao.close()
 
+def reativar_produto(ID):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("UPDATE PRODUTO SET ATIVO = ? WHERE ID = ?",("ativo",ID))
+        resultado.fetchall()
+        conexao.commit()
+    finally:
+        conexao.close()
