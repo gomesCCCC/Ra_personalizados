@@ -1,8 +1,9 @@
 from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente, alterar_status_produto_banco
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto,cadastrar_produto,barra_pesquisa_produto
-from flask import Flask,request,render_template,session, redirect,url_for
-from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_produto_produto_banco
+from flask import Flask,request,render_template,session, redirect,url_for,abort
+from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_produto_banco
+from banco import buscar_perfil,mostrar_pedido
 import sqlite3
 
 from pathlib import Path
@@ -89,6 +90,16 @@ def logout():
     session.pop("EMAIL",None)
     return redirect(url_for("login"))
 
+def exigir_admin():
+    id_cliente = session.get("ID")
+
+    if id_cliente is None:
+        abort(401)
+
+    if buscar_perfil(id_cliente) != "admin":
+        abort(403)
+
+
 @app.route("/produto/<int:ID>", methods=["GET","POST"])
 def apresentar_produto(ID):
     produto = buscar_produto(ID)
@@ -96,6 +107,7 @@ def apresentar_produto(ID):
 
 @app.route("/del_produto/<int:ID>", methods=["POST"])
 def deletar_produto(ID):
+    exigir_admin()
     produto = buscar_produto(ID)
 
     if produto is None:
@@ -107,6 +119,7 @@ def deletar_produto(ID):
 
 @app.route("/alterar_status/<int:ID>", methods=["POST"])
 def alterar_status_produto(ID):
+    exigir_admin()
     produto = buscar_produto(ID)
     resultado = alterar_status_produto_banco(ID)
 
@@ -312,6 +325,7 @@ def confirmar_pagamento():
 
 @app.route("/criar_produto", methods =["POST"])
 def criar_produto():
+    exigir_admin()
     if request.method == "POST":
         nome = str(request.form.get("nome",)).strip()
 
@@ -360,6 +374,7 @@ def pesquisar_produto():
 
 @app.route("/editar/<int:ID>", methods=["POST"])
 def modificar_produto(ID):
+    exigir_admin()
     produto = buscar_produto(ID)
     if produto is None:
         return "produto inexistente",404
@@ -387,11 +402,16 @@ def modificar_produto(ID):
         if estoque < 0:
             return "estoque não deve ser valor negativo"
 
-        modificar_produto(ID,nome,descricao,preco,imagem,estoque)
+        modificar_produto_banco(ID, nome, descricao, preco, imagem, estoque)
 
         return "produto modificado",201
 
 
+@app.route("/listar_pedido")
+def listar_pedidos():
+    exigir_admin()
+    pedidos = mostrar_pedido()
+    return render_template("erp.html",pedidos=pedidos)
 
 
 

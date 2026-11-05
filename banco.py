@@ -5,6 +5,14 @@ from datetime import datetime
 
 ##----CAMPO DOS PEDIDOS----##
 
+def mostrar_pedido():
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("SELECT * FROM PEDIDO ORDER BY ID DESC")
+        return resultado.fetchall()
+    finally:
+        conexao.close()
 
 
 def retornar_pedido(id_pedido):
@@ -116,13 +124,25 @@ def buscar_cliente(ID):
     finally:
         conexao.close()
 
+def buscar_perfil(id_cliente):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("SELECT PERFIL FROM CLIENTE WHERE ID = ?",(id_cliente,))
+        cliente = resultado.fetchone()
+        return cliente[0] if cliente else None
+    finally:
+        conexao.close()
+
+
+
 ##----CAMPO DOS PRODUTOS----##
 
 def cadastrar_produto(nome,descricao,preco,imagem,status,estoque):
     conexao = sqlite3.connect("personalizado.db")
     try:
         conexao.row_factory = sqlite3.Row
-        resultado = conexao.execute("""INSERT INTO PRODUTO (NOME,DESCRICAO,PRECO_CENTAVO,IMAGEM,STATUS,ESTOQUE)
+        resultado = conexao.execute("""INSERT INTO PRODUTO (NOME,DESCRICAO,PRECO_CENTAVO,IMAGEM,ATIVO,ESTOQUE)
         VALUES (?,?,?,?,?,?)""",(nome,descricao,preco,imagem,status,estoque))
         conexao.commit()
         return resultado.lastrowid
@@ -195,7 +215,7 @@ def reduzir_produto(conexao,quantia,ID):
         print("erro:",error)
         raise
 
-def alterar_status_produto_banco(ID,nome,descricao,precon_centavo,imagem,quantidade):
+def alterar_status_produto_banco(ID):
     conexao = sqlite3.connect("personalizado.db")
     try:
         conexao.row_factory = sqlite3.Row
@@ -205,11 +225,17 @@ def alterar_status_produto_banco(ID,nome,descricao,precon_centavo,imagem,quantid
     finally:
         conexao.close()
 
-def modificar_produto_produto_banco(nome,descricao,preco_centavo,imagem,quantidade):
+def modificar_produto_banco(ID, nome, descricao, preco_centavo, imagem, quantidade):
     conexao = sqlite3.connect("personalizado.db")
     try:
         conexao.row_factory = sqlite3.Row
-        resultado = conexao.execute("UPDATE PRODUTO SET NOME = ?, DESCRICAO = ?, PRECO_CENTAVO = ?,IMAGEM = ?, ESTOQUE = ? WHERE ID = ?",(nome,descricao,preco_centavo,imagem,quantidade))
+        resultado = conexao.execute(
+            """UPDATE PRODUTO
+               SET NOME = ?, DESCRICAO = ?, PRECO_CENTAVO = ?,
+                   IMAGEM = ?, ESTOQUE = ?
+               WHERE ID = ?""",
+            (nome, descricao, preco_centavo, imagem, quantidade, ID)
+        )
         conexao.commit()
         return "produto editado"
     finally:
