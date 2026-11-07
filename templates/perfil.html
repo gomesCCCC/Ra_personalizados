@@ -1,0 +1,136 @@
+{% macro icone(nome) -%}
+<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+{% if nome == 'pessoa' %}<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+{% elif nome == 'pedido' %}<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/>
+{% elif nome == 'senha' %}<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/>
+{% elif nome == 'seta' %}<path d="M19 12H5m5-5-5 5 5 5"/>
+{% elif nome == 'sair' %}<path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4"/>
+{% elif nome == 'busca' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+{% elif nome == 'relogio' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% elif nome == 'check' %}<path d="m5 12 4 4L19 6"/>
+{% elif nome == 'info' %}<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>
+{% elif nome == 'fechar' %}<path d="m6 6 12 12M6 18 18 6"/>
+{% elif nome == 'local' %}<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+{% macro csrf() -%}
+{% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+{%- endmacro %}
+{% macro moeda(valor) -%}
+R$ {{ '{:,.2f}'.format(valor|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+{%- endmacro %}
+{% set cadastro = cliente|default({}, true) %}
+{% set compras = pedidos|default([], true) %}
+{% set nome_cliente = cadastro.NOME|default('Minha conta', true) %}
+{% set email_cliente = cadastro.EMAIL|default(session.get('EMAIL', ''), true) %}
+{% set resumo = namespace(pendentes=0, pagos=0) %}
+{% for pedido in compras %}
+    {% set status = pedido.STATUS|default('', true)|string|lower|trim %}
+    {% if status in ['pendente', 'pending', 'in_process', 'em processamento'] %}{% set resumo.pendentes = resumo.pendentes + 1 %}{% endif %}
+    {% if status in ['pago', 'aprovado', 'approved'] %}{% set resumo.pagos = resumo.pagos + 1 %}{% endif %}
+{% endfor %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Minha conta | Personaliza Axé</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
+    <script src="{{ url_for('static', filename='js/perfil.js') }}" defer></script>
+</head>
+<body>
+    <a class="pular-conteudo" href="#conteudo-perfil">Pular para o conteúdo</a>
+    <div class="perfil-layout">
+        <aside class="barra-lateral" aria-label="Minha conta">
+            <a class="marca" href="{{ url_for('index') }}" aria-label="Personaliza Axé — ir para a loja">
+                <span class="marca-simbolo" aria-hidden="true">AXÉ</span>
+                <span>PERSONALIZA AXÉ<small>FEITO PARA EXPRESSAR VOCÊ</small></span>
+            </a>
+            <p class="menu-titulo">SEU ESPAÇO</p>
+            <nav class="menu-secoes" aria-label="Seções da minha conta">
+                <a class="menu-link" href="#pedidos" data-abrir-secao="pedidos">{{ icone('pedido') }}<span>Meus pedidos</span><span class="menu-contagem">{{ compras|length }}</span></a>
+                <a class="menu-link" href="#dados" data-abrir-secao="dados">{{ icone('pessoa') }}<span>Meus dados</span></a>
+                <a class="menu-link" href="#senha" data-abrir-secao="senha">{{ icone('senha') }}<span>Alterar senha</span></a>
+            </nav>
+            <div class="lembrete-lateral">{{ icone('local') }}<p>Vai mudar de endereço?<br><strong>Atualize seus dados</strong> antes da próxima compra.</p></div>
+            <div class="conta-lateral">
+                <span class="avatar" aria-hidden="true">{{ nome_cliente[0]|upper }}</span>
+                <div class="conta-identidade"><strong>{{ nome_cliente }}</strong><span title="{{ email_cliente }}">{{ email_cliente }}</span></div>
+                <form action="{{ url_for('logout') }}" method="post">{{ csrf() }}<button class="botao-icone" type="submit" aria-label="Sair da conta" title="Sair da conta">{{ icone('sair') }}</button></form>
+            </div>
+        </aside>
+        <div class="area-principal">
+            <header class="barra-superior"><p>Personaliza Axé <span aria-hidden="true">/</span> <strong>Minha conta</strong></p><a href="{{ url_for('index') }}" class="voltar-loja">{{ icone('seta') }} Voltar à loja</a></header>
+            <main id="conteudo-perfil" tabindex="-1">
+                <div class="boas-vindas"><p class="sobretitulo">BOM TER VOCÊ POR AQUI</p><h1>{% if cadastro.NOME|default('', true) %}Olá, {{ cadastro.NOME.split()[0] if cadastro.NOME.split() else 'cliente' }}<span>.</span>{% else %}Minha conta<span>.</span>{% endif %}</h1><p>Acompanhe suas compras e cuide dos seus dados em um só lugar.</p></div>
+                <div id="mensagens-perfil" class="mensagens" aria-live="polite">
+                    {% with mensagens = get_flashed_messages(with_categories=true) %}{% for categoria, mensagem in mensagens %}
+                    <div class="aviso{% if categoria in ['erro', 'error', 'danger'] %} aviso-erro{% endif %}" role="{{ 'alert' if categoria in ['erro', 'error', 'danger'] else 'status' }}">{{ icone('info' if categoria in ['erro', 'error', 'danger'] else 'check') }}<p>{{ mensagem }}</p><button type="button" class="botao-icone" data-fechar-aviso aria-label="Dispensar mensagem">{{ icone('fechar') }}</button></div>
+                    {% endfor %}{% endwith %}
+                </div>
+
+                <section class="secao-perfil" id="pedidos" data-secao-perfil aria-labelledby="titulo-pedidos">
+                    <div class="cabecalho-secao"><div><h2 id="titulo-pedidos" tabindex="-1">Meus pedidos</h2><p>Um histórico do que você escolheu com carinho.</p></div><span class="nota-ordem">Mais recentes primeiro</span></div>
+                    <div class="resumo-grade">
+                        <article class="resumo"><span class="resumo-icone">{{ icone('pedido') }}</span><div><p>Pedidos realizados</p><strong>{{ compras|length }}</strong></div></article>
+                        <article class="resumo"><span class="resumo-icone resumo-areia">{{ icone('relogio') }}</span><div><p>Aguardando pagamento</p><strong>{{ resumo.pendentes }}</strong></div></article>
+                        <article class="resumo"><span class="resumo-icone resumo-verde">{{ icone('check') }}</span><div><p>Com pagamento aprovado</p><strong>{{ resumo.pagos }}</strong></div></article>
+                    </div>
+                    <div class="painel painel-pedidos">
+                        <div class="cabecalho-painel"><div><h3>Histórico de compras</h3><p>Consulte o valor e a situação dos seus pedidos.</p></div>
+                        {% if compras %}<div class="filtros" data-filtros hidden><label class="busca">{{ icone('busca') }}<span class="somente-leitor">Buscar pelo número do pedido</span><input type="search" id="busca-pedidos" placeholder="Número do pedido..." aria-controls="tabela-pedidos"></label><label class="filtro-status"><span class="somente-leitor">Filtrar situação dos pedidos</span><select id="filtro-status" aria-controls="tabela-pedidos"><option value="todos">Todos os status</option>{% for status in compras|map(attribute='STATUS')|unique %}<option value="{{ status|default('sem status', true)|string|lower|trim }}">{{ status|default('Sem status', true)|capitalize }}</option>{% endfor %}</select></label></div>{% endif %}</div>
+                        {% if compras %}
+                        <div class="tabela-rolagem" role="region" aria-label="Histórico de compras" tabindex="0"><table id="tabela-pedidos"><caption class="somente-leitor">Número, data, valor e situação dos seus pedidos</caption><thead><tr><th scope="col">Pedido</th><th scope="col">Data da compra</th><th scope="col">Total</th><th scope="col">Status</th></tr></thead><tbody>
+                        {% for pedido in compras %}{% set status = pedido.STATUS|default('sem status', true)|string|lower|trim %}
+                            <tr data-pedido data-id="{{ pedido.ID }}" data-status="{{ status }}"><td><span class="pedido-identidade"><span class="pedido-icone">{{ icone('pedido') }}</span><strong>#{{ pedido.ID }}</strong></span></td><td class="data-pedido">{{ pedido.DATA|default('Não informada', true) }}</td><td class="valor">{{ moeda(pedido.VALOR) }}</td><td><span class="etiqueta {% if status in ['pago', 'aprovado', 'approved'] %}etiqueta-verde{% elif status in ['pendente', 'pending', 'in_process', 'em processamento'] %}etiqueta-areia{% elif status in ['cancelado', 'cancelled', 'rejeitado', 'rejected', 'estornado', 'refunded'] %}etiqueta-vermelha{% else %}etiqueta-neutra{% endif %}"><i aria-hidden="true"></i>{{ pedido.STATUS|default('Sem status', true)|capitalize }}</span></td></tr>
+                        {% endfor %}
+                        </tbody></table></div>
+                        <div class="vazio" id="pedidos-sem-resultado" hidden>{{ icone('busca') }}<h3>Nenhum pedido encontrado.</h3><p>Tente outro número ou remova o filtro.</p><button type="button" class="botao botao-secundario" id="limpar-filtros">Limpar filtros</button></div>
+                        <div class="rodape-tabela"><span id="contagem-pedidos" aria-live="polite">{{ compras|length }} {{ 'pedido' if compras|length == 1 else 'pedidos' }}</span><span>Histórico da sua conta</span></div>
+                        {% else %}
+                        <div class="vazio">{{ icone('pedido') }}<h3>Sua primeira escolha começa aqui.</h3><p>Você ainda não fez nenhum pedido. Explore a loja e encontre algo que tenha a sua cara.</p><a href="{{ url_for('index') }}" class="botao botao-principal">Conhecer os produtos</a></div>
+                        {% endif %}
+                    </div>
+                    <p class="nota-secao">{{ icone('info') }} Pedidos pendentes ainda aguardam confirmação do pagamento.</p>
+                </section>
+
+                <section class="secao-perfil" id="dados" data-secao-perfil aria-labelledby="titulo-dados">
+                    <div class="cabecalho-secao"><div><h2 id="titulo-dados" tabindex="-1">Meus dados</h2><p>Mantenha suas informações de contato e endereço atualizadas.</p></div></div>
+                    <form action="{{ url_for('mudar_perfil') }}" method="post" id="form-dados" class="painel formulario">{{ csrf() }}
+                        <div class="cabecalho-painel"><div><h3>Informações pessoais</h3><p>Os campos com * são obrigatórios.</p></div><span class="icone-painel">{{ icone('pessoa') }}</span></div>
+                        <div class="corpo-formulario">
+                            <div class="form-dupla"><div class="campo"><label for="cliente-nome">Nome completo <span>*</span></label><input id="cliente-nome" type="text" name="nome" value="{{ cadastro.NOME|default('', true) }}" autocomplete="name" required></div><div class="campo"><label for="cliente-telefone">Telefone <span>*</span></label><input id="cliente-telefone" type="tel" name="telefone" value="{{ cadastro.TELEFONE|default('', true) }}" autocomplete="tel" minlength="8" required></div></div>
+                            <div class="campo"><label for="cliente-email">E-mail de acesso</label><input id="cliente-email" type="email" value="{{ email_cliente }}" autocomplete="email" readonly aria-describedby="ajuda-email"><small id="ajuda-email">E-mail utilizado para entrar na sua conta.</small></div>
+                            <div class="divisor-formulario"><span class="icone-painel">{{ icone('local') }}</span><div><h3>Endereço</h3><p>Confira os dados antes de fazer uma nova compra.</p></div></div>
+                            <div class="form-endereco"><div class="campo"><label for="cliente-rua">Rua <span>*</span></label><input id="cliente-rua" type="text" name="rua" value="{{ cadastro.RUA|default('', true) }}" autocomplete="address-line1" required></div><div class="campo"><label for="cliente-numero">Número <span>*</span></label><input id="cliente-numero" type="text" name="numero" value="{{ cadastro.NUMERO|default('', true) }}" required></div></div>
+                            <div class="form-dupla"><div class="campo"><label for="cliente-bairro">Bairro <span>*</span></label><input id="cliente-bairro" type="text" name="bairro" value="{{ cadastro.BAIRRO|default('', true) }}" required></div><div class="campo"><label for="cliente-cep">CEP <span>*</span></label><input id="cliente-cep" type="text" name="cep" value="{{ cadastro.CEP|default('', true) }}" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}" maxlength="9" title="Informe os 8 números do CEP, com ou sem hífen." required></div></div>
+                        </div>
+                        <div class="rodape-formulario"><p id="estado-dados" aria-live="polite">Seus dados ficam disponíveis nesta conta.</p><div class="acoes-formulario"><button type="reset" class="botao botao-secundario">Desfazer alterações</button><button type="submit" class="botao botao-principal" data-texto-enviando="Salvando...">Salvar alterações</button></div></div>
+                    </form>
+                </section>
+
+                <section class="secao-perfil" id="senha" data-secao-perfil aria-labelledby="titulo-senha">
+                    <div class="cabecalho-secao"><div><h2 id="titulo-senha" tabindex="-1">Alterar senha</h2><p>Escolha uma nova senha para acessar sua conta.</p></div></div>
+                    <div class="grade-seguranca">
+                        <form action="{{ url_for('mudar_senha') }}" method="post" id="form-senha" class="painel formulario">{{ csrf() }}
+                            <div class="cabecalho-painel"><div><h3>Senha de acesso</h3><p>Confirme sua senha atual para fazer a alteração.</p></div><span class="icone-painel">{{ icone('senha') }}</span></div>
+                            <div class="corpo-formulario">
+                                <div class="campo"><label for="senha-atual">Senha atual <span>*</span></label><div class="entrada-senha"><input id="senha-atual" type="password" name="permissao_teste" autocomplete="current-password" required><button type="button" data-mostrar-senha="senha-atual" aria-controls="senha-atual" aria-pressed="false" aria-label="Mostrar senha atual" hidden>Mostrar</button></div></div>
+                                <div class="campo"><label for="senha-nova">Nova senha <span>*</span></label><div class="entrada-senha"><input id="senha-nova" type="password" name="senha" autocomplete="new-password" minlength="8" aria-describedby="ajuda-senha" required><button type="button" data-mostrar-senha="senha-nova" aria-controls="senha-nova" aria-pressed="false" aria-label="Mostrar nova senha" hidden>Mostrar</button></div><small id="ajuda-senha">Use pelo menos 8 caracteres.</small></div>
+                                <div class="campo"><label for="senha-confirmacao">Confirmar nova senha <span>*</span></label><div class="entrada-senha"><input id="senha-confirmacao" type="password" name="confirmacao" autocomplete="new-password" minlength="8" aria-describedby="ajuda-confirmacao" required><button type="button" data-mostrar-senha="senha-confirmacao" aria-controls="senha-confirmacao" aria-pressed="false" aria-label="Mostrar confirmação da nova senha" hidden>Mostrar</button></div><small id="ajuda-confirmacao" aria-live="polite">Digite a nova senha novamente.</small></div>
+                                <p class="aviso-caps" id="aviso-caps" role="status" hidden>Caps Lock está ativado.</p>
+                            </div>
+                            <div class="rodape-formulario"><button type="submit" class="botao botao-principal" data-texto-enviando="Alterando...">Alterar senha</button></div>
+                        </form>
+                        <aside class="dica-seguranca" aria-label="Dica para sua senha"><span class="dica-icone">{{ icone('senha') }}</span><p class="sobretitulo">UM CUIDADO COM A SUA CONTA</p><h3>Uma senha só sua.</h3><p>Prefira uma senha longa, que você não utiliza em outros sites. Evite nomes, datas de aniversário e sequências fáceis de adivinhar.</p></aside>
+                    </div>
+                </section>
+                <footer class="rodape-perfil"><span>PERSONALIZA AXÉ</span><p>Feito para expressar você.</p></footer>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

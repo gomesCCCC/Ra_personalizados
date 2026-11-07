@@ -2,8 +2,8 @@ from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cli
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto,cadastrar_produto,barra_pesquisa_produto
 from flask import Flask,request,render_template,session, redirect,url_for,abort,flash
-from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_produto_banco
-from banco import buscar_perfil,mostrar_pedido,mostrar_catalogo,reativar_produto
+from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_produto_banco,mudar_senha_banco
+from banco import buscar_perfil,mostrar_pedido,mostrar_catalogo,reativar_produto,editar_cliente,mostrar_pedido_perfil,buscar_senha
 import sqlite3
 
 from pathlib import Path
@@ -45,7 +45,6 @@ def index():
     )
     return render_template("base.html", produtos=produtos, pesquisa=pesquisa)
 
-
 @app.context_processor
 def fornecer_perfil_admin():
     id_cliente = session.get("ID")
@@ -57,9 +56,14 @@ def fornecer_perfil_admin():
 
 
     return {"eh_admin": eh_admin}
+
 @app.route("/cadastrar", methods=["GET"])
 def pagina_cadastro():
     return render_template("cadastro.html")
+
+@app.route("/perfil", methods=["GET"])
+def pagina_perfil():
+    return render_template("perfil.html")
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -115,7 +119,6 @@ def exigir_admin():
     if buscar_perfil(id_cliente) != "admin":
         abort(403)
 
-
 @app.route("/produto/<int:ID>", methods=["GET","POST"])
 def apresentar_produto(ID):
     produto = buscar_produto(ID)
@@ -160,11 +163,6 @@ def reativar(ID):
         code=303
     )
 
-
-
-
-
-
 @app.route("/add_produto/<int:ID>", methods=["POST"])
 def adicionar_produto(ID):
     produto = buscar_produto(ID)
@@ -181,7 +179,7 @@ def adicionar_produto(ID):
             return "Quantidade ultrapassa o estoque",400
 
         if produto is None:
-            raise "Produto não existente"
+            return "Produto não existente"
 
       
         nome = produto["nome"]
@@ -310,7 +308,6 @@ def finalizar_compra():
         itens=itens,
         valor_total=valor_total
     )
-
 
 @app.route("/checkout", methods=["POST"])
 def confirmar_pagamento():
@@ -451,6 +448,84 @@ def modificar_produto(ID):
         )
 
 
+@app.route("/editar_perfil", methods=["POST"])
+def mudar_perfil():
+    if not session.get("login"):
+        return redirect(url_for("login"))
+
+    id_cliente = session["ID"]
+    cliente = buscar_cliente(id_cliente)
+
+    if cliente is None:
+        abort(404)
+
+    if request.method == "POST":
+       nome = request.form.get("nome").strip()
+
+       if nome == "":
+           return "nome vazio é inválido"
+
+       rua = str(request.form.get("rua", ))
+
+       if rua == "":
+            return "rua vazia é inválido"
+
+       cep = str(request.form.get("cep",))
+
+       if cep == "":
+           return "cep vazio é inválido"
+
+       bairro = str(request.form.get("bairro",))
+
+       if bairro == "":
+           return "bairro vazio é inválido"
+
+       numero = str(request.form.get("numero",))
+
+       if numero == "":
+           return "formato de número inválido"
+
+       telefone = str(request.form.get("telefone",))
+
+       if telefone == "" or len(telefone) < 8:
+           return "formato de telefone invalido"
+
+       editar_cliente(nome,rua,cep,bairro,numero,telefone,id_cliente)
+
+       flash("perfil alterado","sucesso")
+       return redirect(
+           url_for("listar_compras", ID=session["ID"]),
+           code=303
+       )
+
+@app.route("/buscar_lista_produto/<int:ID>", methods=["GET"])
+def buscar_produto_perfil(ID):
+    if not session.get("login"):
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+        produto = buscar_produto(ID)
+
+        return render_template("perfil.html",produto=produto)
+
+@app.route("/buscar_compra/<int:ID>", methods=["GET"])
+def listar_compras(ID):
+    if not session.get("login") or session.get("ID") is None:
+        return redirect(url_for("login"))
+
+    id_cliente = session["ID"]
+    cliente = buscar_cliente(id_cliente)
+
+    if cliente is None:
+        abort(404)
+
+    pedidos = mostrar_pedido_perfil(id_cliente)
+
+    return render_template(
+        "perfil.html",
+        cliente=cliente,
+        pedidos=pedidos
+    )
 @app.route("/listar_pedido")
 def listar_pedidos():
     exigir_admin()
@@ -458,6 +533,45 @@ def listar_pedidos():
     produtos = mostrar_produto()
     return render_template("erp.html",pedidos=pedidos, produtos=produtos)
 
+@app.route("/mudar_senha", methods=["POST"])
+def mudar_senha():
+    if not session.get("login"):
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        permissao_senha = request.form.get("permissao_teste",)
+
+        conta = buscar_senha(session["ID"])
+
+        if conta is None:
+            abort(404)
+
+        senha_atual = conta["SENHA"]
+
+        if check_password_hash(senha_atual,permissao_senha):
+            nova_senha = request.form.get("senha","")
+            confirmacao = request.form.get("confirmacao","")
+
+            if len(nova_senha) < 8:
+                return "A senha precisa ter pelo menos 8 dígitos",400
+
+            if nova_senha != confirmacao:
+                return "As senhas não batem.",400
+
+            nova_senha = generate_password_hash(nova_senha)
+
+            mudar_senha_banco(nova_senha,session["ID"],senha_atual)
+            flash("senha alterada","sucesso")
+
+            return  redirect(
+                url_for("perfil.html",ID=session["ID"]),code=303)
+
+        else:
+            flash("senha incorreto","erro")
+            return redirect(
+                url_for("listar_compras", ID=session["ID"]),
+                code=303
+            )
 
 
 

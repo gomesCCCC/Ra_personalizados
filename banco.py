@@ -14,6 +14,15 @@ def mostrar_pedido():
     finally:
         conexao.close()
 
+def mostrar_pedido_perfil(ID):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("SELECT * FROM PEDIDO WHERE ID_CLIENTE = ? ORDER BY ID DESC",(ID,))
+        return resultado.fetchall()
+    finally:
+        conexao.close()
+
 
 def retornar_pedido(id_pedido):
     conexao = sqlite3.connect("personalizado.db")
@@ -78,7 +87,7 @@ def mudar_status_pedido(id_pedido):
 
         novo_status = "finalizado"
         consulta = conexao.execute("UPDATE PEDIDO SET STATUS = ? WHERE ID = ?",(novo_status,id_pedido))
-
+        conexao.commit()
         return "Pedido finalizado"
     finally:
         conexao.close()
@@ -123,6 +132,15 @@ def buscar_cliente(ID):
     finally:
         conexao.close()
 
+def editar_cliente(nome, rua, cep, bairro, numero, telefone, id_cliente):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        conexao.execute("""UPDATE CLIENTE SET NOME = ?, RUA = ?, CEP = ?, BAIRRO = ?, NUMERO = ?, TELEFONE = ? WHERE ID = ?""",(nome,rua,cep,bairro,numero,telefone,id_cliente))
+        conexao.commit()
+    finally:
+        conexao.close()
+
 def buscar_perfil(id_cliente):
     conexao = sqlite3.connect("personalizado.db")
     try:
@@ -133,7 +151,24 @@ def buscar_perfil(id_cliente):
     finally:
         conexao.close()
 
+def buscar_senha(id_cliente):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("SELECT SENHA FROM CLIENTE WHERE ID = ?",(id_cliente,))
+        senha = resultado.fetchone()
+        return senha
+    finally:
+        conexao.close()
 
+def mudar_senha_banco(nova_senha,id_cliente,senha):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute("UPDATE CLIENTE SET SENHA = ? WHERE ID = ? AND SENHA = ?",(nova_senha,id_cliente,senha))
+        conexao.commit()
+    finally:
+        conexao.close()
 
 ##----CAMPO DOS PRODUTOS----##
 

@@ -70,6 +70,11 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
             <div class="ferramentas-loja">
                 {% if session.get('login') %}
                     <div class="acesso-conta">
+                        <a href="{{ url_for('listar_compras', ID=session['ID']) }}"
+   class="ferramenta-botao"
+   aria-label="Abrir meu perfil">
+    {{ icone('pessoa') }}
+</a>
                         <div class="identidade-conta">
                             <span class="nome-cliente" title="{{ session.get('nome') or session.get('EMAIL', 'Cliente') }}">Olá, {{ session.get('nome') or session.get('EMAIL', 'Cliente') }}</span>
                             {% if eh_admin %}<span class="perfil-admin">Administrador</span>{% endif %}
