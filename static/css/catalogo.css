@@ -133,7 +133,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .painel-subtitulo { margin-top: 9px; margin-bottom: 24px; color: var(--texto-secundario); font-size: 11px; }
 .campo { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .campo label { font-size: 12px; font-weight: 600; }
-.campo input, .campo textarea { width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid var(--borda); border-radius: 9px; background: #fff; color: var(--texto); outline-offset: 1px; }
+.campo input, .campo textarea, .campo select { width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid var(--borda); border-radius: 9px; background: #fff; color: var(--texto); outline-offset: 1px; }
 .campo input::placeholder, .campo textarea::placeholder { color: #8b9e95; font-size: 12px; }
 .campo textarea { resize: vertical; }
 .campo small { color: var(--texto-secundario); font-size: 10px; }

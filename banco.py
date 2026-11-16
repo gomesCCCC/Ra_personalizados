@@ -1,5 +1,6 @@
 import sqlite3
 from datetime import datetime
+from frete import encontrar_endereco
 
 
 
@@ -89,6 +90,26 @@ def mudar_status_pedido(id_pedido):
         consulta = conexao.execute("UPDATE PEDIDO SET STATUS = ? WHERE ID = ?",(novo_status,id_pedido))
         conexao.commit()
         return "Pedido finalizado"
+    finally:
+        conexao.close()
+
+def calcular_frete(id_cliente,id_pedido):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+
+        cliente = conexao.execute(
+            "SELECT BAIRRO FROM CLIENTE WHERE ID = ?",
+            (id_cliente,)
+        ).fetchone()
+
+        if cliente is None:
+            raise ValueError("Cliente não encontrado")
+
+        taxa_regiao = encontrar_endereco(cliente["BAIRRO"])
+        resultado = conexao.execute("UPDATE PEDIDO SET VALOR = VALOR + ? WHERE ID = ?",(taxa_regiao,id_pedido))
+        conexao.commit()
+        return taxa_regiao
     finally:
         conexao.close()
 

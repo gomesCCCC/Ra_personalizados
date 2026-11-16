@@ -1,8 +1,9 @@
 import os
 import mercadopago
-from banco import retornar_pedido
+from flask import session
+from frete import encontrar_endereco
+from banco import retornar_pedido, buscar_cliente
 from dotenv import load_dotenv
-
 load_dotenv()
 
 sdk = mercadopago.SDK(
@@ -15,7 +16,17 @@ def criar_pagamento(id_pedido):
     if not itens:
         raise ValueError("Pedido não possui itens")
 
-    preference_data = {"items": []}
+
+    cliente = buscar_cliente(session["ID"])
+    valor_frete = encontrar_endereco(cliente["bairro"])
+
+    preference_data = {
+        "items": [],
+        "shipments": {
+            "cost": float(valor_frete),
+            "mode": "not_specified"
+        }
+    }
 
     for item, nome in zip(itens, nomes):
         preference_data["items"].append({

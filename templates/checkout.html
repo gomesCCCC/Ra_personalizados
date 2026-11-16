@@ -5,7 +5,15 @@
 
 {% block conteudo %}
 {% set itens = itens|default([], true) %}
-{% set dados = dados|default({}, true) %}
+{% set dados = {
+    "nome": cliente["NOME"] or "",
+    "telefone": cliente["TELEFONE"] or "",
+    "email": cliente["EMAIL"] or "",
+    "rua": cliente["RUA"] or "",
+    "numero": cliente["NUMERO"] or "",
+    "bairro": cliente["BAIRRO"] or "",
+    "cep": cliente["CEP"] or ""
+} %}
 <main class="container checkout-conteudo" id="conteudo">
     <nav class="checkout-etapas" aria-label="Etapas da compra">
         <ol>
@@ -53,8 +61,32 @@
             <div class="checkout-resumo-acento" aria-hidden="true"></div>
             <div class="checkout-resumo-conteudo">
                 <p class="sobretitulo">SUAS ESCOLHAS, REUNIDAS</p><h2 id="titulo-resumo">Resumo do pedido</h2>
-                <dl class="checkout-conta"><div><dt>Produtos</dt><dd>{{ itens|length }}</dd></div><div><dt>Unidades</dt><dd>{{ itens|sum(attribute='quantidade') }}</dd></div><div><dt>Subtotal dos itens</dt><dd>{{ moeda(valor_total) }}</dd></div></dl>
-                <div class="checkout-total"><span>Total dos produtos</span><strong>{{ moeda(valor_total) }}</strong><small>Entrega e eventuais custos adicionais não incluídos.</small></div>
+                {% set subtotal_produtos = itens|sum(attribute='subtotal') %}
+
+<dl class="checkout-conta">
+    <div>
+        <dt>Produtos</dt>
+        <dd>{{ itens|length }}</dd>
+    </div>
+    <div>
+        <dt>Unidades</dt>
+        <dd>{{ itens|sum(attribute='quantidade') }}</dd>
+    </div>
+    <div>
+        <dt>Subtotal dos itens</dt>
+        <dd>{{ moeda(subtotal_produtos) }}</dd>
+    </div>
+    <div>
+        <dt>Frete</dt>
+        <dd>{{ moeda(valor_frete) }}</dd>
+    </div>
+</dl>
+
+<div class="checkout-total">
+    <span>Total com entrega</span>
+    <strong>{{ moeda(subtotal_produtos + valor_frete) }}</strong>
+    <small>Frete incluído para o endereço cadastrado.</small>
+</div>
                 <button class="botao botao-largo checkout-confirmar" type="submit" form="form-checkout" aria-describedby="aviso-confirmacao">Ir para o pagamento {{ icone('seta') }}</button>
                 <p id="aviso-confirmacao" class="checkout-aviso">Continue para concluir seu pagamento no Mercado Pago.</p>
                 <div class="checkout-nota">{{ icone('coracao') }}<p>Cada detalhe conta.<br>Confira seus itens antes de continuar.</p></div>

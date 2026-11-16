@@ -1,3 +1,5 @@
+from os import close
+from frete import encontrar_endereco
 from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente, alterar_status_produto_banco
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto,cadastrar_produto,barra_pesquisa_produto
@@ -295,18 +297,33 @@ def cadastrar():
             telefone=telefone
         )
 
-        return "Cliente cadastrado.", 201
+        flash("Perfil criado","sucesso")
+        return redirect(url_for("index"),
+                        code=303)
 
 @app.route("/checkout", methods=["GET"])
 def finalizar_compra():
     itens, valor_total = mostrar_itens_carrinho()
+
+    if not session.get("login") or session.get("ID") is None:
+        return redirect(url_for("login"))
+
+    cliente = buscar_cliente(session["ID"])
+
+    valor_frete = encontrar_endereco(cliente["bairro"])
+
+
+    if cliente is None:
+        abort(404)
 
     if not itens:
         return redirect(url_for("index"))
     return render_template(
         "checkout.html",
         itens=itens,
-        valor_total=valor_total
+        valor_total=valor_total,
+        cliente=cliente,
+        valor_frete=valor_frete
     )
 
 @app.route("/checkout", methods=["POST"])
@@ -447,7 +464,6 @@ def modificar_produto(ID):
             code=303
         )
 
-
 @app.route("/editar_perfil", methods=["POST"])
 def mudar_perfil():
     if not session.get("login"):
@@ -526,6 +542,7 @@ def listar_compras(ID):
         cliente=cliente,
         pedidos=pedidos
     )
+
 @app.route("/listar_pedido")
 def listar_pedidos():
     exigir_admin()

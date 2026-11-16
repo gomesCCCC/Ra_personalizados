@@ -29,8 +29,54 @@
                     <p class="form-secao">02 · Endereço</p>
                     <div class="campo campo-inteiro"><label for="rua">Rua</label><input id="rua" name="rua" autocomplete="address-line1" placeholder="Nome da rua" required></div>
                     <div class="campo"><label for="numero">Número</label><input id="numero" name="numero" placeholder="Ex.: 123" required></div>
-                    <div class="campo"><label for="bairro">Bairro</label><input id="bairro" name="bairro" placeholder="Seu bairro" required></div>
-                    <div class="campo campo-inteiro"><label for="cep">CEP</label><input id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required></div>
+                    {% set bairros_por_cidade = {
+    "São José": [
+        "Alto Forquilhas", "Areias", "Barreiros", "Bela Vista",
+        "Bosque das Mansões", "Campinas", "Centro", "Colônia Santana",
+        "Distrito Industrial", "Fazenda Santo Antônio", "Flor de Nápolis",
+        "Forquilhas Leste", "Forquilhas Oeste", "Forquilhinha", "Ipiranga",
+        "Jardim Cidade de Florianópolis", "Jardim Santiago", "Kobrasol",
+        "Nossa Senhora do Rosário", "Pagará", "Pedregal", "Picadas do Sul",
+        "Ponta de Baixo", "Potecas", "Praia Comprida", "Real Parque",
+        "Roçado", "São Luiz", "Serraria", "Sertão do Maruim"
+    ],
+    "Florianópolis": [
+        "Abraão", "Agronômica", "Alto Ribeirão", "Armação", "Balneário",
+        "Barra da Lagoa", "Bom Abrigo", "Cachoeira do Bom Jesus", "Cacupé",
+        "Campeche", "Canasvieiras", "Canto", "Capoeiras", "Carianos",
+        "Carvoeira", "Centro", "Coloninha", "Coqueiros", "Córrego Grande",
+        "Costa da Lagoa", "Costeira do Pirajubaé", "Daniela", "Estreito",
+        "Ingleses", "Itacorubi", "Itaguaçu", "Jardim Atlântico",
+        "Jardim Capoeiras", "João Paulo", "José Mendes", "Jurerê",
+        "Lagoa da Conceição", "Moçambique", "Monte Cristo", "Monte Verde",
+        "Morro das Pedras", "Pantanal", "Pântano do Sul", "Ponta das Canas",
+        "Praia Brava", "Praia do Forte", "Ratones", "Ribeirão da Ilha",
+        "Rio Tavares", "Rio Vermelho", "Saco dos Limões", "Saco Grande",
+        "Sambaqui", "Santa Mônica", "Santinho", "Santo Antônio de Lisboa",
+        "Tapera da Base", "Trindade", "Vargem do Bom Jesus",
+        "Vargem Grande", "Vargem Pequena"
+    ]
+} %}
+
+<div class="campo campo-inteiro">
+    <label for="bairro">Bairro e cidade</label>
+
+    <select id="bairro" name="bairro" required>
+        <option value="">Selecione seu bairro</option>
+
+        {% for cidade, bairros in bairros_por_cidade.items() %}
+            <optgroup label="{{ cidade }}">
+                {% for bairro in bairros %}
+                    {% set valor = cidade ~ "|" ~ bairro %}
+                    <option value="{{ valor }}"
+                        {% if request.form.get('bairro') == valor %}selected{% endif %}>
+                        {{ bairro }} — {{ cidade }}
+                    </option>
+                {% endfor %}
+            </optgroup>
+        {% endfor %}
+    </select>
+</div>                    <div class="campo campo-inteiro"><label for="cep">CEP</label><input id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required></div>
                 </div>
                 <button class="botao botao-largo conta-botao" type="submit">Criar conta e entrar {{ icone('seta') }}</button>
             </form>
