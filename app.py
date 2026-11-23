@@ -1,12 +1,15 @@
 from os import close
 from frete import encontrar_endereco
-from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente, alterar_status_produto_banco
+from banco import cadastrar_cliente, inserir_pedido, reduzir_produto, buscar_cliente, alterar_status_produto_banco, \
+    retornar_pedido
 from werkzeug.security import generate_password_hash,check_password_hash
 from banco import mostrar_produto,buscar_produto,cadastrar_produto,barra_pesquisa_produto
 from flask import Flask,request,render_template,session, redirect,url_for,abort,flash
 from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_produto_banco,mudar_senha_banco
 from banco import buscar_perfil,mostrar_pedido,mostrar_catalogo,reativar_produto,editar_cliente,mostrar_pedido_perfil,buscar_senha
 import sqlite3
+from pagamento import validar_assinatura, consultar_pagamento
+from banco import confirmar_pagamento_banco, deletar_pedido
 
 from pathlib import Path
 
@@ -590,7 +593,75 @@ def mudar_senha():
                 code=303
             )
 
+@app.route("/cancelar_pedido/<int:ID>", methods=["POST"])
+def cancelar_pedido(ID):
+    if not session.get("login") or session.get("ID") is None:
+        return redirect(url_for("login"))
 
+    try:
+        deletar_pedido(ID, session["ID"])
+    except ValueError as erro:
+        flash(str(erro), "erro")
+    else:
+        flash("Pedido cancelado", "sucesso")
+
+    return redirect(
+        url_for("listar_compras", ID=session["ID"]),
+        code=303
+    )
+
+
+
+
+
+
+@app.route("/webhook/mercadopago", methods=["POST"])
+def webhook_mercadopago():
+    if not validar_assinatura(request.headers, request.args):
+        return "Assinatura inválida", 401
+
+    dados = request.get_json(silent=True) or {}
+    if not isinstance(dados, dict):
+        return "Notificação inválida", 400
+
+    tipo = request.args.get("type") or dados.get("type")
+    if tipo != "payment":
+        return "", 200
+
+    pagamento_id = request.args["data.id"]
+    if not pagamento_id.isdecimal():
+        return "ID de pagamento inválido", 400
+
+    try:
+        pagamento = consultar_pagamento(pagamento_id)
+
+        if pagamento.get("status") != "approved":
+            return "", 200
+
+        referencia = str(pagamento.get("external_reference") or "")
+        if not referencia.isdecimal():
+            raise ValueError("Pagamento sem referência válida ao pedido")
+
+        if pagamento.get("currency_id") != "BRL":
+            raise ValueError("Moeda inválida")
+
+        if pagamento.get("transaction_amount_refunded", 0):
+            raise ValueError("Pagamento possui devolução")
+
+        confirmar_pagamento_banco(
+            int(referencia),
+            pagamento["transaction_amount"]
+        )
+
+    except ValueError as erro:
+        app.logger.warning("Pagamento não confirmado: %s", erro)
+        return "Pagamento incompatível com o pedido", 400
+
+    except Exception:
+        app.logger.exception("Falha ao processar webhook")
+        return "Falha temporária", 500
+
+    return "", 200
 
 
 #eu não me lembro pra que essa variável servia mas vai ficar ai mesmo fds
@@ -599,4 +670,4 @@ def mudar_senha():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)

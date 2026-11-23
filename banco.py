@@ -1,6 +1,7 @@
 import sqlite3
 from datetime import datetime
 from frete import encontrar_endereco
+from decimal import Decimal
 
 
 
@@ -55,6 +56,17 @@ def inserir_pedido(id_cliente,itens,valor_total):
         data_pedido = datetime.now()
         data_pedido = data_pedido.strftime("%x")
         conexao.row_factory = sqlite3.Row
+        cliente = conexao.execute(
+            "SELECT BAIRRO FROM CLIENTE WHERE ID = ?",
+            (id_cliente,)
+        ).fetchone()
+
+        if cliente is None:
+            raise ValueError("Cliente não encontrado")
+
+        valor_frete = encontrar_endereco(cliente["BAIRRO"])
+        valor_total += valor_frete
+
         resultado = conexao.execute(
             """INSERT INTO PEDIDO (ID_CLIENTE,VALOR,STATUS,DATA) values (?,?,?,?)
         """,(id_cliente,valor_total,"pendente",data_pedido))
@@ -73,6 +85,57 @@ def inserir_pedido(id_cliente,itens,valor_total):
         conexao.commit()
         retornar_pedido(id_pedido)
         return id_pedido
+    except Exception:
+        conexao.rollback()
+        raise
+    finally:
+        conexao.close()
+
+def deletar_pedido(id_pedido,id_cliente):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        pedido = conexao.execute(
+            "SELECT * FROM PEDIDO WHERE ID = ? AND ID_CLIENTE = ?",
+            (id_pedido, id_cliente)
+        ).fetchone()
+
+        if pedido is None:
+            raise ValueError("Pedido não encontrado para este cliente")
+
+        if pedido["STATUS"] != "pendente":
+            raise ValueError("Este pedido não permite cancelamento")
+
+        resultado = conexao.execute(
+            """
+            UPDATE PEDIDO SET STATUS = ?
+            WHERE ID = ? AND ID_CLIENTE = ? AND STATUS = ?
+            """,
+            ("cancelado", id_pedido, id_cliente, "pendente")
+        )
+
+        if resultado.rowcount != 1:
+            raise ValueError("Não foi possível cancelar o pedido")
+        itens = conexao.execute(
+            """
+            SELECT ID_PRODUTO, QUANTIDADE
+            FROM ITEM_PEDIDO
+            WHERE ID_PEDIDO = ?
+            """,
+            (id_pedido,)
+        ).fetchall()
+
+        for item in itens:
+            produto = conexao.execute(
+                "UPDATE PRODUTO SET ESTOQUE = ESTOQUE + ? WHERE ID = ?",
+                (item["QUANTIDADE"], item["ID_PRODUTO"])
+            )
+
+            if produto.rowcount != 1:
+                raise ValueError("Produto não encontrado para devolver o estoque")
+
+        conexao.commit()
+        return "Pedido cancelado"
     except Exception:
         conexao.rollback()
         raise
@@ -113,6 +176,40 @@ def calcular_frete(id_cliente,id_pedido):
     finally:
         conexao.close()
 
+def confirmar_pagamento_banco(id_pedido, valor_pago):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        conexao.execute("BEGIN IMMEDIATE")
+
+        pedido = conexao.execute(
+            "SELECT VALOR, STATUS FROM PEDIDO WHERE ID = ?",
+            (id_pedido,)
+        ).fetchone()
+
+        if pedido is None:
+            raise ValueError("Pedido não encontrado")
+
+        esperado = Decimal(str(pedido["VALOR"]))
+        recebido = Decimal(str(valor_pago))
+
+        if not recebido.is_finite() or recebido != esperado:
+            raise ValueError("Valor do pagamento diferente do pedido")
+
+        conexao.execute(
+            """
+            UPDATE PEDIDO SET STATUS = 'pago'
+            WHERE ID = ? AND STATUS = 'pendente'
+            """,
+            (id_pedido,)
+        )
+
+        conexao.commit()
+    except Exception:
+        conexao.rollback()
+        raise
+    finally:
+        conexao.close()
 
 ##----CAMPO DOS CLIENTES----##
 def cadastrar_cliente(nome,senha,email,rua,cep,bairro,numero,telefone):
