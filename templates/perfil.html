@@ -86,7 +86,11 @@ R$ {{ '{:,.2f}'.format(valor|float).replace(',', 'X').replace('.', ',').replace(
                         <div class="tabela-rolagem" role="region" aria-label="Histórico de compras" tabindex="0"><table id="tabela-pedidos"><caption class="somente-leitor">Número, data, valor e situação dos seus pedidos</caption><thead><tr><th scope="col">Pedido</th><th scope="col">Data da compra</th><th scope="col">Total</th><th scope="col">Status</th></tr></thead><tbody>
                         {% for pedido in compras %}{% set status = pedido.STATUS|default('sem status', true)|string|lower|trim %}
                             <tr data-pedido data-id="{{ pedido.ID }}" data-status="{{ status }}"><td><span class="pedido-identidade"><span class="pedido-icone">{{ icone('pedido') }}</span><strong>#{{ pedido.ID }}</strong></span></td><td class="data-pedido">{{ pedido.DATA|default('Não informada', true) }}</td><td class="valor">{{ moeda(pedido.VALOR) }}</td><td><span class="etiqueta {% if status in ['pago', 'aprovado', 'approved'] %}etiqueta-verde{% elif status in ['pendente', 'pending', 'in_process', 'em processamento'] %}etiqueta-areia{% elif status in ['cancelado', 'cancelled', 'rejeitado', 'rejected', 'estornado', 'refunded'] %}etiqueta-vermelha{% else %}etiqueta-neutra{% endif %}"><i aria-hidden="true"></i>{{ pedido.STATUS|default('Sem status', true)|capitalize }}</span>
-
+{% if pedido.PRAZO_ENCERRADO %}
+    <p>Prazo encerrado. Aguardando verificação do pagamento.</p>
+{% elif status == 'pendente' and pedido.EXPIRA_EM %}
+    <p>Prazo para pagamento: 24 horas após criar o pedido.</p>
+{% endif %}
 {% if status == 'pendente' %}
 <form method="POST"
       action="{{ url_for('cancelar_pedido', ID=pedido.ID) }}">

@@ -20,11 +20,24 @@ def mostrar_pedido_perfil(ID):
     conexao = sqlite3.connect("personalizado.db")
     try:
         conexao.row_factory = sqlite3.Row
-        resultado = conexao.execute("SELECT * FROM PEDIDO WHERE ID_CLIENTE = ? ORDER BY ID DESC",(ID,))
+        resultado = conexao.execute(
+            """
+            SELECT *,
+                CASE
+                    WHEN STATUS = 'pendente'
+                         AND EXPIRA_EM <= datetime('now')
+                    THEN 1
+                    ELSE 0
+                END AS PRAZO_ENCERRADO
+            FROM PEDIDO
+            WHERE ID_CLIENTE = ?
+            ORDER BY ID DESC
+            """,
+            (ID,)
+        )
         return resultado.fetchall()
     finally:
         conexao.close()
-
 
 def retornar_pedido(id_pedido):
     conexao = sqlite3.connect("personalizado.db")
@@ -68,8 +81,14 @@ def inserir_pedido(id_cliente,itens,valor_total):
         valor_total += valor_frete
 
         resultado = conexao.execute(
-            """INSERT INTO PEDIDO (ID_CLIENTE,VALOR,STATUS,DATA) values (?,?,?,?)
-        """,(id_cliente,valor_total,"pendente",data_pedido))
+            """
+            INSERT INTO PEDIDO (
+                ID_CLIENTE, VALOR, STATUS, DATA, EXPIRA_EM
+            )
+            VALUES (?, ?, ?, ?, datetime('now', '+24 hours'))
+            """,
+            (id_cliente, valor_total, "pendente", data_pedido)
+        )
         id_pedido = resultado.lastrowid
 
         for produto in itens:
@@ -247,6 +266,19 @@ def buscar_cliente(ID):
         )
         cliente = resultado.fetchone()
         return cliente
+    finally:
+        conexao.close()
+
+def buscar_cliente_nome(ID):
+    conexao = sqlite3.connect("personalizado.db")
+    try:
+        conexao.row_factory = sqlite3.Row
+        resultado = conexao.execute(
+            "SELECT NOME FROM CLIENTE WHERE ID = ?",(ID,)
+        )
+
+        nome = resultado.fetchone()
+        return nome
     finally:
         conexao.close()
 

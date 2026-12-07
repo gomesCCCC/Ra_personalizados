@@ -9,14 +9,18 @@ from banco import alterar_status_produto_banco,deletar_produto_banco,modificar_p
 from banco import buscar_perfil,mostrar_pedido,mostrar_catalogo,reativar_produto,editar_cliente,mostrar_pedido_perfil,buscar_senha
 import sqlite3
 from pagamento import validar_assinatura, consultar_pagamento
-from banco import confirmar_pagamento_banco, deletar_pedido
+from banco import confirmar_pagamento_banco, deletar_pedido,buscar_cliente_nome
+import os
+from dotenv import load_dotenv
 
 from pathlib import Path
 
 from pagamento import criar_pagamento
 
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
 app = Flask(__name__)
-app.secret_key ="chave_123"
+app.secret_key = os.environ["FLASK_SECRET_KEY"]
 
 class Cliente:
     def __init__(self,ID,nome,senha,email,rua,cep,bairro,numero,telefone):
@@ -27,7 +31,6 @@ class Cliente:
         self.rua = rua
         self.cep = cep
         self.bairro = bairro
-        self.numero = numero
         self.numero = numero
 
 class Produto:
@@ -170,7 +173,12 @@ def reativar(ID):
 
 @app.route("/add_produto/<int:ID>", methods=["POST"])
 def adicionar_produto(ID):
+
     produto = buscar_produto(ID)
+
+    if produto is None:
+        return "Produto não existente"
+
     if request.method == "POST":
         try:
             quantidade = int(request.form.get("quantidade"))
@@ -183,8 +191,6 @@ def adicionar_produto(ID):
         if quantidade > produto["estoque"]:
             return "Quantidade ultrapassa o estoque",400
 
-        if produto is None:
-            return "Produto não existente"
 
       
         nome = produto["nome"]
@@ -255,7 +261,7 @@ def calcular_total(itens):
 def cadastrar():
     perfil = {}
     if request.method == "POST":
-        nome = str(request.form.get("nome"))
+        nome = str(request.form.get("nome")).strip()
         if nome == "":
             return "nome não pode ser nulo"
 
@@ -289,23 +295,29 @@ def cadastrar():
 
         senha_hash = generate_password_hash(senha)
 
-        id_cliente = cadastrar_cliente(
-            nome=nome,
-            senha=senha_hash,
-            email=email,
-            rua=rua,
-            cep=cep,
-            bairro=bairro,
-            numero=numero,
-            telefone=telefone
-        )
+        try:
+            id_cliente = cadastrar_cliente(
+                nome=nome,
+                senha=senha_hash,
+                email=email,
+                rua=rua,
+                cep=cep,
+                bairro=bairro,
+                numero=numero,
+                telefone=telefone
+            )
 
-        flash("Perfil criado","sucesso")
-        return redirect(url_for("index"),
-                        code=303)
+            flash("Perfil criado", "sucesso")
+            return redirect(url_for("index"),
+                            code=303)
+        except sqlite3.IntegrityError:
+            flash("Já existe um cadastro com esses dados.", "erro")
+            return redirect(url_for("pagina_cadastro"))
 
 @app.route("/checkout", methods=["GET"])
 def finalizar_compra():
+
+
     itens, valor_total = mostrar_itens_carrinho()
 
     if not session.get("login") or session.get("ID") is None:
@@ -313,11 +325,10 @@ def finalizar_compra():
 
     cliente = buscar_cliente(session["ID"])
 
-    valor_frete = encontrar_endereco(cliente["bairro"])
-
-
     if cliente is None:
         abort(404)
+
+    valor_frete = encontrar_endereco(cliente["bairro"])
 
     if not itens:
         return redirect(url_for("index"))
@@ -337,6 +348,8 @@ def confirmar_pagamento():
     id_cliente = session["ID"]
     itens, valor_total = mostrar_itens_carrinho()
 
+    nome = buscar_cliente_nome(id_cliente)
+
     if not itens:
         return redirect(url_for("index"))
 
@@ -347,7 +360,8 @@ def confirmar_pagamento():
             "checkout.html",
             itens = itens,
             valor_total = valor_total,
-            error=error
+            error=error,
+            nome=nome
         )
     try:
         resultado = criar_pagamento(pedido_id)
@@ -389,7 +403,7 @@ def criar_produto():
 
         preco = float(request.form.get("preco", ))
 
-        if preco <= 0:
+        if preco <= 0 or not preco:
             return "formato de nome inválido"
 
         imagem = str(request.form.get("imagem",))
@@ -399,7 +413,7 @@ def criar_produto():
 
         estoque = int(request.form.get("estoque"))
 
-        if estoque < 0:
+        if estoque < 0 or not preco:
             return "estoque não deve ser valor negativo"
 
         id_produto = cadastrar_produto(
@@ -446,8 +460,8 @@ def modificar_produto(ID):
 
         preco = float(request.form.get("preco", ))
 
-        if preco <= 0:
-            return "formato de nome inválido"
+        if preco <= 0 or not preco:
+            return "formato de preço inválido"
 
         imagem = str(request.form.get("imagem", ))
 
@@ -456,7 +470,7 @@ def modificar_produto(ID):
 
         estoque = int(request.form.get("estoque"))
 
-        if estoque < 0:
+        if estoque < 0 or not estoque:
             return "estoque não deve ser valor negativo"
 
         modificar_produto_banco(ID, nome, descricao, preco, imagem, estoque)
@@ -664,7 +678,7 @@ def webhook_mercadopago():
     return "", 200
 
 
-#eu não me lembro pra que essa variável servia mas vai ficar ai mesmo fds
+#eu não me lembro pra que essa variável servia mas vai ficar ai mesmo
 #inserir_pedido(valor_total)
 
 
