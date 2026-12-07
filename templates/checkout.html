@@ -3,6 +3,9 @@
 {% block estilos %}<link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">{% endblock %}
 {% block classe_corpo %}checkout{% endblock %}
 
+<script src="{{ url_for('static', filename='js/checkout.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+
 {% block conteudo %}
 {% set itens = itens|default([], true) %}
 {% set dados = {

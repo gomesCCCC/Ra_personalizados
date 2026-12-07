@@ -3,6 +3,9 @@
 {% block estilos %}<link rel="stylesheet" href="{{ url_for('static', filename='css/produto.css') }}">{% endblock %}
 {% block classe_corpo %}pagina-detalhe{% endblock %}
 
+<script src="{{ url_for('static', filename='js/produto.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+
 {% block conteudo %}
 {% set estoque = produto.estoque|default(0, true)|int %}
 {% set disponivel = estoque > 0 and produto.ativo|default(true) %}

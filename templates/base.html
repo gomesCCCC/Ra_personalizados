@@ -2,6 +2,8 @@
 R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace("_", ".") }}
 {%- endmacro %}
 
+
+
 {% macro imagem_produto(imagem) -%}
     {%- set imagem = imagem|default('', true)|trim -%}
     {%- if imagem.startswith('http://') or imagem.startswith('https://') or imagem.startswith('/static/') -%}
@@ -219,32 +221,7 @@ R$ {{ "{:,.2f}".format(valor|float)|replace(",", "_")|replace(".", ",")|replace(
 
     <footer class="rodape-loja"><div class="container rodape-conteudo"><div><a class="rodape-marca" href="{{ url_for('index') }}">PERSONALIZA AXÉ</a><p>Estampas que carregam significado.</p></div><a class="rodape-voltar" href="{{ url_for('index') }}">Voltar ao catálogo ↗</a></div></footer>
 
-    <script>
-    // Apenas interações visuais: os formulários continuam sendo enviados ao Flask.
-    (() => {
-        const menus = [...document.querySelectorAll('.menu-flutuante')];
-        menus.forEach(menu => menu.addEventListener('toggle', () => {
-            if (menu.open) menus.forEach(outro => { if (outro !== menu) outro.open = false; });
-        }));
-        document.addEventListener('click', evento => {
-            const abrirLogin = evento.target.closest('[data-abrir-login]');
-            if (abrirLogin) {
-                const login = document.getElementById('login-menu');
-                if (login) {
-                    login.open = true;
-                    login.querySelector('input:not([type="hidden"])').focus();
-                }
-                return;
-            }
-            menus.forEach(menu => { if (!menu.contains(evento.target)) menu.open = false; });
-        });
-        document.addEventListener('keydown', evento => {
-            if (evento.key === 'Escape') menus.forEach(menu => {
-                if (menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
-            });
-        });
-    })();
-    </script>
-    {% block scripts %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/loja.js') }}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>
